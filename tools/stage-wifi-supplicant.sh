@@ -15,6 +15,17 @@ install -m 0755 "$built/bin/hw/wpa_supplicant" "$supplicant"
 install -m 0644 "$built/etc/init/android.hardware.wifi.supplicant-service.rc" "$dump/etc/init/"
 install -m 0644 "$built/etc/vintf/manifest/android.hardware.wifi.supplicant.xml" "$dump/etc/vintf/manifest/"
 
+# The dedicated AIDL init file now owns this service.
+qcom_init=$dump/etc/init/hw/init.qcom.rc
+temp_init=$(mktemp "$qcom_init.XXXXXX")
+trap 'rm -f -- "$temp_init"' EXIT
+awk '
+    /^service wpa_supplicant[[:space:]]/ { skip = 1; next }
+    /^[^[:space:]#]/ { skip = 0 }
+    !skip { print }
+' "$qcom_init" > "$temp_init"
+cat "$temp_init" > "$qcom_init"
+
 interfaces=(
     android.hardware.wifi.supplicant-V3-ndk
     android.system.keystore2-V1-ndk
