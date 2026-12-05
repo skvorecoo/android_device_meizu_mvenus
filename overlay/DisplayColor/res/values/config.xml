@@ -1,0 +1,21 @@
+<resources>
+    <bool name="config_showNavigationBar">true</bool>
+
+    <!-- Let the user's peak refresh rate control the panel's available modes. -->
+    <integer name="config_defaultRefreshRate">0</integer>
+    <integer name="config_defaultPeakRefreshRate">144</integer>
+
+    <!-- Flyme's ILI7838E calibration supports both intents in sRGB and Display P3. -->
+    <integer-array name="config_availableColorModes">
+        <item>266</item> <!-- D65 -->
+        <item>265</item> <!-- Native -->
+    </integer-array>
+
+    <!-- Migrate the generic Natural and Saturated modes to the panel's modes. -->
+    <integer-array name="config_mappedColorModes">
+        <item>266</item>
+        <item>266</item>
+        <item>265</item>
+        <item>266</item>
+    </integer-array>
+</resources>

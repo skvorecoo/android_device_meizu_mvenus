@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "MvenusImsFrameworkOverlay",
+    product_specific: true,
+}

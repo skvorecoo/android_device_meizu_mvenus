@@ -1,0 +1,3 @@
+/sys/devices/platform/soc/a80000\.i2c/i2c-0/0-0034/leds/vibrator/activate u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/a80000\.i2c/i2c-0/0-0034/leds/vibrator/duration u:object_r:sysfs_vibrator:s0
+/sys/devices/platform/soc/a80000\.i2c/i2c-0/0-0034/leds/vibrator/state u:object_r:sysfs_vibrator:s0

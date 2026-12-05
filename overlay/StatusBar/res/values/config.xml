@@ -1,0 +1,4 @@
+<resources>
+    <!-- The encoder cannot record the full panel resolution at 144 FPS. -->
+    <integer name="config_screenRecorderMaxFramerate">60</integer>
+</resources>

@@ -1,0 +1,5 @@
+# Path in Flyme | filename in vendor | alternate path on LineageOS
+system_ext/app/QtiTelephonyService/QtiTelephonyService.apk|QtiTelephonyService.apk|system_ext/app/MvenusQtiTelephonyService/MvenusQtiTelephonyService.apk
+system_ext/priv-app/ims/ims.apk|ims.apk|system_ext/priv-app/MvenusImsService/MvenusImsService.apk
+system_ext/lib64/libimscamera_jni.so|libimscamera_jni.so|
+system_ext/lib64/libimsmedia_jni.so|libimsmedia_jni.so|

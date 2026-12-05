@@ -1,0 +1,4 @@
+user=_app seinfo=platform name=com.qualcomm.qti.telephonyservice domain=mvenus_qti_telephony_service type=app_data_file levelFrom=all
+# The APK declares a shared process named com.qti.phone.
+user=_app seinfo=platform name=com.qti.phone domain=mvenus_qti_telephony_service type=app_data_file levelFrom=all
+user=_app seinfo=platform name=org.codeaurora.ims domain=mvenus_ims type=app_data_file levelFrom=all

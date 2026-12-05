@@ -1,0 +1,9 @@
+type mvenus_qti_telephony_service, domain, coredomain;
+
+app_domain(mvenus_qti_telephony_service)
+hwbinder_use(mvenus_qti_telephony_service)
+hal_client_domain(mvenus_qti_telephony_service, hal_telephony)
+allow mvenus_qti_telephony_service {
+    app_api_service
+    audioserver_service
+}:service_manager find;

@@ -1,0 +1,20 @@
+diff --git a/framework/src/android/net/ConnectivityManager.java b/framework/src/android/net/ConnectivityManager.java
+index 915ec52..94dccd6 100644
+--- a/framework/src/android/net/ConnectivityManager.java
++++ b/framework/src/android/net/ConnectivityManager.java
+@@ -5080,6 +5080,15 @@ public class ConnectivityManager {
+         // Callback is reusable immediately. http://b/20701525, http://b/35921499.
+         synchronized (sCallbacks) {
+             if (networkCallback.networkRequest == null) {
++                // Flyme CNE can tear down a data request that was never registered.
++                // There is no request to release in this case.
++                if ("mvenus".equals(Build.DEVICE)
++                        && "com.qualcomm.qti.cne".equals(mContext.getPackageName())
++                        && (mContext.getApplicationInfo().flags
++                                & android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0) {
++                    Log.d(TAG, "Ignoring unregistered network callback from Qualcomm CNE");
++                    return;
++                }
+                 throw new IllegalArgumentException("NetworkCallback was not registered");
+             }
+             if (networkCallback.networkRequest == ALREADY_UNREGISTERED) {

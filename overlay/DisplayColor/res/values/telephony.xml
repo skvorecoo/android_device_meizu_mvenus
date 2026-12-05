@@ -1,0 +1,4 @@
+<resources>
+    <!-- Match Flyme: the modem detects SIM changes while Android is running. -->
+    <bool name="config_hotswapCapable">true</bool>
+</resources>

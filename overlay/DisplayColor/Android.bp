@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "MvenusDisplayColorOverlay",
+    product_specific: true,
+}
