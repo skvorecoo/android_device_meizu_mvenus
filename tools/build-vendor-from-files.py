@@ -27,7 +27,7 @@ def debugfs(image, commands):
         yield command, output
 
 
-def filesystem_config(dump, reference, fs_config, file_contexts, inventory):
+def filesystem_config(dump, reference, fs_config, file_contexts, inventory, *, exclude=()):
     directories = ["/"]
     for directory, subdirs, _ in os.walk(dump):
         relative = Path(directory).relative_to(dump)
@@ -36,6 +36,7 @@ def filesystem_config(dump, reference, fs_config, file_contexts, inventory):
             if not (Path(directory) / name).is_symlink():
                 directories.append("/" + (relative / name).as_posix())
     paths = {}
+    excluded = set()
     for command, output in debugfs(reference, [f"ls -p {path}" for path in directories]):
         parent = command.removeprefix("ls -p ").rstrip("/")
         for line in output.splitlines():
@@ -45,9 +46,15 @@ def filesystem_config(dump, reference, fs_config, file_contexts, inventory):
             if inode == "0" or name == ".." or (name == "." and parent):
                 continue
             path = "/" if name == "." else f"{parent}/{name}"
+            if path in exclude:
+                excluded.add(path)
+                continue
             if not os.path.lexists(dump / path.lstrip("/")):
                 raise ValueError(f"Missing extracted vendor path: {path}")
             paths[path] = (mode, uid, gid)
+
+    if excluded != set(exclude):
+        raise ValueError(f"Unknown excluded vendor paths: {sorted(set(exclude) - excluded)}")
 
     extracted_paths = {"/"}
     for directory, subdirs, filenames in os.walk(dump):
@@ -90,6 +97,10 @@ def main():
     parser.add_argument("reference_image", type=Path, help="matching raw Flyme vendor.img")
     parser.add_argument("host_bin", type=Path, help="LineageOS host tool directory")
     parser.add_argument("output_image", type=Path)
+    parser.add_argument(
+        "--exclude", action="append", default=[], metavar="/PATH",
+        help="allow a reference path to be absent from the staged vendor dump",
+    )
     args = parser.parse_args()
 
     output = args.output_image.resolve()
@@ -124,7 +135,10 @@ def main():
         file_contexts = work / "file_contexts"
         inventory = work / "vendor-files.txt"
         with fs_config.open("w") as config, file_contexts.open("w") as contexts, inventory.open("w") as files:
-            filesystem_config(args.vendor_dump, args.reference_image, config, contexts, files)
+            filesystem_config(
+                args.vendor_dump, args.reference_image, config, contexts, files,
+                exclude=args.exclude,
+            )
         image = work / "vendor.img"
         subprocess.run(
             [host_bin / "mkuserimg_mke2fs", *options, "--fs_config", fs_config,
