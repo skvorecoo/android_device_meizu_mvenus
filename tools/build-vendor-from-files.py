@@ -27,7 +27,9 @@ def debugfs(image, commands):
         yield command, output
 
 
-def filesystem_config(dump, reference, fs_config, file_contexts, inventory, *, exclude=()):
+def filesystem_config(dump, reference, fs_config, file_contexts, inventory, *,
+                      exclude=(), extra_metadata=None):
+    extra_metadata = extra_metadata or {}
     directories = ["/"]
     for directory, subdirs, _ in os.walk(dump):
         relative = Path(directory).relative_to(dump)
@@ -48,8 +50,7 @@ def filesystem_config(dump, reference, fs_config, file_contexts, inventory, *, e
             path = "/" if name == "." else f"{parent}/{name}"
             if path in exclude:
                 excluded.add(path)
-                continue
-            if not os.path.lexists(dump / path.lstrip("/")):
+            elif not os.path.lexists(dump / path.lstrip("/")):
                 raise ValueError(f"Missing extracted vendor path: {path}")
             paths[path] = (mode, uid, gid)
 
@@ -60,9 +61,12 @@ def filesystem_config(dump, reference, fs_config, file_contexts, inventory, *, e
     for directory, subdirs, filenames in os.walk(dump):
         relative = Path(directory).relative_to(dump)
         extracted_paths.update("/" + (relative / name).as_posix() for name in subdirs + filenames)
-    if extracted_paths != paths.keys():
-        extra = sorted(extracted_paths - paths.keys())
-        missing = sorted(paths.keys() - extracted_paths)
+    expected_paths = (paths.keys() - excluded) | extra_metadata.keys()
+    if extra_metadata.keys() & paths.keys() or not set(extra_metadata.values()) <= paths.keys():
+        raise ValueError("Added paths must be new and use metadata from an existing path")
+    if extracted_paths != expected_paths:
+        extra = sorted(extracted_paths - expected_paths)
+        missing = sorted(expected_paths - extracted_paths)
         raise ValueError(f"Extracted vendor paths differ: extra={extra}, missing={missing}")
 
     labels = {}
@@ -73,11 +77,16 @@ def filesystem_config(dump, reference, fs_config, file_contexts, inventory, *, e
             raise ValueError(f"Missing SELinux label: {path}")
         labels[path] = label[1]
 
-    for command, output in debugfs(reference, [f"ea_list {path}" for path in sorted(paths)]):
-        path = command.removeprefix("ea_list ")
+    attributes = {
+        command.removeprefix("ea_list "): output
+        for command, output in debugfs(reference, [f"ea_list {path}" for path in sorted(paths)])
+    }
+    for path in sorted(expected_paths):
+        source = extra_metadata.get(path, path)
+        output = attributes[source]
         android_path = "/vendor" + ("" if path == "/" else path)
-        mode, uid, gid = paths[path]
-        file_contexts.write(f"{re.escape(android_path)} {labels[path]}\n")
+        mode, uid, gid = paths[source]
+        file_contexts.write(f"{re.escape(android_path)} {labels[source]}\n")
         capabilities = re.search(r"security\.capability \(\d+\) = ([a-fA-F0-9 ]+)", output)
         capability_field = ""
         if capabilities:
@@ -100,6 +109,11 @@ def main():
     parser.add_argument(
         "--exclude", action="append", default=[], metavar="/PATH",
         help="allow a reference path to be absent from the staged vendor dump",
+    )
+    parser.add_argument(
+        "--metadata-from", action="append", nargs=2, default=[],
+        metavar=("/ADDED_PATH", "/REFERENCE_PATH"),
+        help="reuse metadata from a reference file for an added staged file",
     )
     args = parser.parse_args()
 
@@ -137,7 +151,7 @@ def main():
         with fs_config.open("w") as config, file_contexts.open("w") as contexts, inventory.open("w") as files:
             filesystem_config(
                 args.vendor_dump, args.reference_image, config, contexts, files,
-                exclude=args.exclude,
+                exclude=args.exclude, extra_metadata=dict(args.metadata_from),
             )
         image = work / "vendor.img"
         subprocess.run(
