@@ -2,6 +2,21 @@
 soong_namespace {
 }
 
+cc_library_shared {
+    name: "mvenus-biometrics-common-V1-ndk-platform",
+    stem: "android.hardware.biometrics.common-V1-ndk_platform",
+    vendor: true,
+    installable: false,
+    compile_multilib: "64",
+    generated_sources: ["android.hardware.biometrics.common-V1-ndk-source"],
+    generated_headers: ["android.hardware.biometrics.common-V1-ndk-source"],
+    shared_libs: ["libbinder_ndk"],
+    cflags: ["-DBINDER_STABILITY_SUPPORT"],
+    sanitize: {
+        cfi: true,
+    },
+}
+
 // Keep Flyme's SONAME without enabling every legacy AIDL backend globally.
 cc_library_shared {
     name: "mvenus-power-V1-ndk-platform",
