@@ -1,0 +1,5 @@
+# Verified omissions for the Flyme vendor image.
+# Remove these paths from the staged dump and pass each as --exclude to
+# build-vendor-from-files.py. Paths are relative to the vendor partition root.
+/bin/PalTest
+/bin/cplay
