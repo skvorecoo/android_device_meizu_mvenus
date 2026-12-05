@@ -19,6 +19,21 @@ cc_library_shared {
 }
 
 cc_library_shared {
+    name: "mvenus-bluetooth-1.0-hidl",
+    stem: "android.hardware.bluetooth@1.0",
+    vendor: true,
+    installable: false,
+    compile_multilib: "64",
+    defaults: ["hidl-module-defaults"],
+    generated_sources: ["android.hardware.bluetooth@1.0_genc++"],
+    generated_headers: ["android.hardware.bluetooth@1.0_genc++_headers"],
+    shared_libs: ["libhidlbase", "liblog", "libutils", "libcutils"],
+    sanitize: {
+        cfi: true,
+    },
+}
+
+cc_library_shared {
     name: "mvenus-biometrics-common-V1-ndk-platform",
     stem: "android.hardware.biometrics.common-V1-ndk_platform",
     vendor: true,
