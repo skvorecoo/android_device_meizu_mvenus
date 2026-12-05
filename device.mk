@@ -17,4 +17,5 @@ $(call inherit-product, vendor/meizu/mvenus/odm-vendor.mk)
 
 # Flyme's vendor uses the Android 13 VNDK.
 PRODUCT_EXTRA_VNDK_VERSIONS += 32
+PRODUCT_SOONG_NAMESPACES += device/meizu/mvenus
 PRODUCT_PACKAGES += com.android.vndk.v32

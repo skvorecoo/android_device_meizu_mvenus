@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+soong_namespace {
+}
+
+// Keep Flyme's SONAME without enabling every legacy AIDL backend globally.
+cc_library_shared {
+    name: "mvenus-power-V1-ndk-platform",
+    stem: "android.hardware.power-V1-ndk_platform",
+    vendor: true,
+    installable: false,
+    compile_multilib: "64",
+    generated_sources: ["android.hardware.power-V1-ndk-source"],
+    generated_headers: ["android.hardware.power-V1-ndk-source"],
+    shared_libs: ["libbinder_ndk"],
+    cflags: ["-DBINDER_STABILITY_SUPPORT"],
+    sanitize: {
+        cfi: true,
+    },
+}
