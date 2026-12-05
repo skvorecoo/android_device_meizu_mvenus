@@ -1,0 +1,2 @@
+# The existing ODM policy references this type even without an IMS system app.
+type mvenus_ims, domain, coredomain;

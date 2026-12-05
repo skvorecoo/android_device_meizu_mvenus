@@ -1,0 +1,5 @@
+# ODM configuration from Flyme 11.0.6.1G.
+odm/etc/audio/audio_policy_configuration.xml
+odm/etc/audio/audio_policy_volumes.xml
+odm/etc/audio/default_volume_tables.xml
+odm/etc/ueventd.rc

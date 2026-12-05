@@ -37,6 +37,11 @@ BOARD_PRODUCTIMAGE_FILE_SYSTEM_TYPE := ext4
 BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE := $(DEVICE_PATH)/framework_compatibility_matrix.xml
+SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
+
+# Compile against the installed Flyme vendor policy at boot. The build-time
+# cache would only contain the vendor policy available in this source tree.
+PRODUCT_PRECOMPILED_SEPOLICY := false
 
 # Local bring-up uses the existing boot chain and fastbootd, without OTA.
 BOARD_AVB_ENABLE := true
