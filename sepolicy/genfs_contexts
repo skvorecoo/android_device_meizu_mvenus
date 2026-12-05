@@ -1,2 +1,0 @@
-genfscon sysfs /devices/platform/soc/a600000.ssusb/mode u:object_r:sysfs_android_usb:s0
-genfscon sysfs /devices/platform/soc/ae00000.qcom,mdss_mdp/backlight/panel0-backlight u:object_r:sysfs_leds:s0

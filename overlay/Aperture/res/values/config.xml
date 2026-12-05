@@ -1,8 +1,0 @@
-<resources>
-    <string-array name="config_additionalVideoConfigurations">
-        <!-- The rear camera's Qualcomm video table lists these 60 FPS modes. -->
-        <item>0</item>
-        <item>sd|hd|fhd</item>
-        <item>60</item>
-    </string-array>
-</resources>
