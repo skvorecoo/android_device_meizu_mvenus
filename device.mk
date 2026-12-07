@@ -57,7 +57,9 @@ PRODUCT_PACKAGES += \
     vndservicemanager \
     checkpoint_gc \
     android.hardware.power-V1-ndk_platform.vendor \
+    android.hardware.common-V2-ndk_platform.vendor \
     android.hardware.gnss-V1-ndk_platform.vendor \
+    android.hardware.keymaster-V3-ndk_platform.vendor \
     android.hardware.light-V1-ndk_platform.vendor \
     android.hardware.security.keymint-V1-ndk_platform.vendor \
     android.hardware.security.secureclock-V1-ndk_platform.vendor \
