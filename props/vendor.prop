@@ -233,4 +233,6 @@ debug.stagefright.ccodec=4
 persist.sys.meizu.wmark_extra_free_kbytes_8g=38912
 persist.sys.meizu.wmark_extra_free_kbytes_12g=34816
 persist.sys.meizu.wmark_extra_free_kbytes_16g=35840
-persist.sys.usb.config=none
+vendor.usb.controller=a600000.dwc3
+persist.vendor.usb.config=adb
+persist.sys.usb.config=adb

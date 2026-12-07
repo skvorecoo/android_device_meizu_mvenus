@@ -120,7 +120,6 @@ vendor/bin/init.qcom.post_boot.sh
 vendor/bin/init.qcom.sdio.sh
 vendor/bin/init.qcom.sensors.sh
 vendor/bin/init.qcom.sh
-vendor/bin/init.qcom.usb.sh
 vendor/bin/init.qti.display_boot.sh
 vendor/bin/init.qti.kernel.debug-parrot.sh
 vendor/bin/init.qti.kernel.debug-ravelin.sh
@@ -396,7 +395,6 @@ vendor/etc/init/dpmQmiMgr.rc
 vendor/etc/init/fingerprint-default.rc
 vendor/etc/init/hw/init.qcom.factory.rc
 vendor/etc/init/hw/init.qcom.rc
-vendor/etc/init/hw/init.qcom.usb.rc
 vendor/etc/init/hw/init.qti.kernel.rc
 vendor/etc/init/hw/init.qti.ufs.rc
 vendor/etc/init/hw/init.target.rc
@@ -780,7 +778,6 @@ vendor/etc/vintf/manifest/manifest_face.xml
 vendor/etc/vintf/manifest/manifest_non_qmaa.xml
 vendor/etc/vintf/manifest/manifest_non_qmaa_extn.xml
 vendor/etc/vintf/manifest/power.xml
-vendor/etc/vintf/manifest/qfp-daemon.xml
 vendor/etc/vintf/manifest/qtiradio-saidl.xml
 vendor/etc/vintf/manifest/sensor_aux_default.xml
 vendor/etc/vintf/manifest/vendor.meizu.hardware.fido@2.0-service.xml

@@ -1,0 +1,2 @@
+type vendor_goodix_fp_device, dev_type;
+allow hal_fingerprint_default vendor_goodix_fp_device:chr_file rw_file_perms;

@@ -1,4 +1,5 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota/launch.mk)
+$(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 PRODUCT_SHIPPING_API_LEVEL := 34
@@ -50,6 +51,8 @@ PRODUCT_PACKAGES += \
     android.hardware.media.omx@1.0-service_32 \
     android.hardware.sensors@2.1-service.multihal \
     android.hardware.usb@1.3-service-qti \
+    init.qcom.usb.rc \
+    init.qcom.usb.sh \
     vendor.qti.hardware.memtrack-service \
     vendor.qti.hardware.vibrator.service \
     vendor.qti.hardware.display.composer-service.xml \
@@ -62,6 +65,7 @@ PRODUCT_PACKAGES += \
     android.hardware.keymaster-V3-ndk_platform.vendor \
     android.hardware.light-V1-ndk_platform.vendor \
     android.hardware.security.keymint-V1-ndk_platform.vendor \
+    android.hardware.security.rkp-V3-ndk.vendor \
     android.hardware.security.secureclock-V1-ndk_platform.vendor \
     android.hardware.security.sharedsecret-V1-ndk_platform.vendor
 
