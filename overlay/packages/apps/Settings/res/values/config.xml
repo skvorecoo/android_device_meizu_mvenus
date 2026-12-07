@@ -6,4 +6,7 @@
 <resources>
     <!-- The radius of the enrollment progress bar -->
     <integer name="config_udfpsEnrollProgressBar" translatable="false">135</integer>
+
+    <!-- Show Smooth Display / refresh rate settings -->
+    <bool name="config_show_smooth_display">true</bool>
 </resources>
