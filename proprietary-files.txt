@@ -2845,3 +2845,25 @@ vendor/lib64/vendor.qti.qesdsys-V1-ndk_platform.so
 vendor/lib64/vendor.qti.qspmhal@1.0-impl.so
 vendor/lib64/vendor.qti.qspmhal@1.0.so
 vendor/lib64/vendor.qti.voiceprint@1.0.so
+
+# IMS
+product/etc/permissions/ims_ext_common.xml
+product/framework/ims-ext-common.jar
+system_ext/app/QtiTelephonyService/QtiTelephonyService.apk
+system_ext/etc/permissions/privapp-permissions-qti-system-ext.xml
+system_ext/etc/permissions/qcrilhook.xml
+system_ext/etc/permissions/qti_permissions.xml
+system_ext/etc/permissions/qti_telephony_hidl_wrapper.xml
+system_ext/etc/permissions/qti_telephony_utils.xml
+system_ext/etc/permissions/telephony_system-ext_privapp-permissions-qti.xml
+system_ext/framework/qcrilhook.jar
+system_ext/framework/qti-telephony-hidl-wrapper.jar
+system_ext/framework/qti-telephony-utils.jar
+system_ext/lib64/lib-imsvideocodec.so
+system_ext/lib64/lib-imsvt.so
+system_ext/lib64/lib-imsvtextutils.so
+system_ext/lib64/lib-imsvtutils.so
+system_ext/lib64/libimscamera_jni.so
+system_ext/lib64/libimsmedia_jni.so
+system_ext/priv-app/ims/ims.apk
+system_ext/priv-app/qcrilmsgtunnel/qcrilmsgtunnel.apk
