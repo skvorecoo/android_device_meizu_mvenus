@@ -1,0 +1,2 @@
+# Goodix fingerprint HAL
+/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.gf u:object_r:hal_fingerprint_default_exec:s0

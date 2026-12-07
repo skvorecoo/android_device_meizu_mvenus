@@ -2,64 +2,93 @@
 soong_namespace {
 }
 
-// Match the cross-DSO CFI used by Flyme's Atrace service.
-cc_library_shared {
-    name: "mvenus-atrace-1.0-hidl",
-    stem: "android.hardware.atrace@1.0",
+install_symlink {
+    name: "mvenus_adreno_egl_lib_symlink",
     vendor: true,
-    installable: false,
-    compile_multilib: "64",
-    defaults: ["hidl-module-defaults"],
-    generated_sources: ["android.hardware.atrace@1.0_genc++"],
-    generated_headers: ["android.hardware.atrace@1.0_genc++_headers"],
-    shared_libs: ["libhidlbase", "liblog", "libutils", "libcutils"],
-    sanitize: {
-        cfi: true,
-    },
+    installed_location: "lib/libEGL_adreno.so",
+    symlink_target: "egl/libEGL_adreno.so",
 }
 
-cc_library_shared {
-    name: "mvenus-bluetooth-1.0-hidl",
-    stem: "android.hardware.bluetooth@1.0",
+install_symlink {
+    name: "mvenus_adreno_glesv2_lib_symlink",
     vendor: true,
-    installable: false,
-    compile_multilib: "64",
-    defaults: ["hidl-module-defaults"],
-    generated_sources: ["android.hardware.bluetooth@1.0_genc++"],
-    generated_headers: ["android.hardware.bluetooth@1.0_genc++_headers"],
-    shared_libs: ["libhidlbase", "liblog", "libutils", "libcutils"],
-    sanitize: {
-        cfi: true,
-    },
+    installed_location: "lib/libGLESv2_adreno.so",
+    symlink_target: "egl/libGLESv2_adreno.so",
 }
 
-cc_library_shared {
-    name: "mvenus-biometrics-common-V1-ndk-platform",
-    stem: "android.hardware.biometrics.common-V1-ndk_platform",
+install_symlink {
+    name: "mvenus_adreno_q3dtools_lib_symlink",
     vendor: true,
-    installable: false,
-    compile_multilib: "64",
-    generated_sources: ["android.hardware.biometrics.common-V1-ndk-source"],
-    generated_headers: ["android.hardware.biometrics.common-V1-ndk-source"],
-    shared_libs: ["libbinder_ndk"],
-    cflags: ["-DBINDER_STABILITY_SUPPORT"],
-    sanitize: {
-        cfi: true,
-    },
+    installed_location: "lib/libq3dtools_adreno.so",
+    symlink_target: "egl/libq3dtools_adreno.so",
 }
 
-// Keep Flyme's SONAME without enabling every legacy AIDL backend globally.
-cc_library_shared {
-    name: "mvenus-power-V1-ndk-platform",
-    stem: "android.hardware.power-V1-ndk_platform",
+install_symlink {
+    name: "mvenus_adreno_egl_lib64_symlink",
     vendor: true,
-    installable: false,
-    compile_multilib: "64",
-    generated_sources: ["android.hardware.power-V1-ndk-source"],
-    generated_headers: ["android.hardware.power-V1-ndk-source"],
-    shared_libs: ["libbinder_ndk"],
-    cflags: ["-DBINDER_STABILITY_SUPPORT"],
-    sanitize: {
-        cfi: true,
-    },
+    installed_location: "lib64/libEGL_adreno.so",
+    symlink_target: "egl/libEGL_adreno.so",
+}
+
+install_symlink {
+    name: "mvenus_adreno_glesv2_lib64_symlink",
+    vendor: true,
+    installed_location: "lib64/libGLESv2_adreno.so",
+    symlink_target: "egl/libGLESv2_adreno.so",
+}
+
+install_symlink {
+    name: "mvenus_adreno_q3dtools_lib64_symlink",
+    vendor: true,
+    installed_location: "lib64/libq3dtools_adreno.so",
+    symlink_target: "egl/libq3dtools_adreno.so",
+}
+
+install_symlink {
+    name: "mvenus_wlan_adrastea_cfg_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/adrastea/WCNSS_qcom_cfg.ini",
+    symlink_target: "/vendor/etc/wifi/adrastea/WCNSS_qcom_cfg.ini",
+}
+
+install_symlink {
+    name: "mvenus_wlan_adrastea_mac_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/adrastea/wlan_mac.bin",
+    symlink_target: "/mnt/vendor/persist/adrastea/wlan_mac.bin",
+}
+
+install_symlink {
+    name: "mvenus_wlan_qca6490_cfg_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/qca6490/WCNSS_qcom_cfg.ini",
+    symlink_target: "/vendor/etc/wifi/qca6490/WCNSS_qcom_cfg.ini",
+}
+
+install_symlink {
+    name: "mvenus_wlan_qca6490_mac_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/qca6490/wlan_mac.bin",
+    symlink_target: "/mnt/vendor/persist/qca6490/wlan_mac.bin",
+}
+
+install_symlink {
+    name: "mvenus_wlan_qca6750_cfg_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/qca6750/WCNSS_qcom_cfg.ini",
+    symlink_target: "/vendor/etc/wifi/qca6750/WCNSS_qcom_cfg.ini",
+}
+
+install_symlink {
+    name: "mvenus_wlan_qca6750_mac_symlink",
+    vendor: true,
+    installed_location: "firmware/wlan/qca_cld/qca6750/wlan_mac.bin",
+    symlink_target: "/mnt/vendor/persist/qca6750/wlan_mac.bin",
+}
+
+install_symlink {
+    name: "mvenus_wlanmdsp_otaupdate_symlink",
+    vendor: true,
+    installed_location: "firmware/wlanmdsp.otaupdate",
+    symlink_target: "/data/vendor/firmware/wlanmdsp.mbn",
 }
