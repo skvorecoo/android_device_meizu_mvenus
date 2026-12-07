@@ -374,7 +374,8 @@ PRODUCT_PACKAGES += \
     vibrator.default \
     libfingerprint_lhbm_shim \
     FrameworkResOverlay \
-    TelephonyOverlay
+    TelephonyOverlay \
+    CarrierConfigOverlay
 
 # Bluetooth profiles (Android 14)
 PRODUCT_PRODUCT_PROPERTIES += \
