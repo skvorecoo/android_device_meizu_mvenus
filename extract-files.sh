@@ -60,6 +60,9 @@ function blob_fixup() {
         vendor/bin/hw/android.hardware.biometrics.fingerprint-service.gf|vendor/lib64/hw/gf_fingerprint.default.so)
             grep -q "libfingerprint_lhbm_shim.so" "${2}" || "${PATCHELF_0_17_2}" --add-needed "libfingerprint_lhbm_shim.so" "${2}"
             ;;
+        vendor/etc/media_profiles_V1_0.xml)
+            cp "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" "${2}" 2>/dev/null || true
+            ;;
         vendor/etc/vintf/manifest/c2_manifest_vendor.xml)
             sed -ni '/dolby/!p' "${2}"
             ;;
