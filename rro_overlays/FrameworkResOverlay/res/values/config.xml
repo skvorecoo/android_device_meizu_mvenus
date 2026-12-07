@@ -8,6 +8,22 @@
     <bool name="config_showNavigationBar">true</bool>
     <bool name="config_hotswapCapable">true</bool>
 
+    <!-- Always-On Display (AOD) -->
+    <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
+    <bool name="config_dozeAlwaysOnEnabled">false</bool>
+
+    <!-- ILI7838E color modes (D65 & Native) -->
+    <integer-array name="config_availableColorModes">
+        <item>266</item>
+        <item>265</item>
+    </integer-array>
+    <integer-array name="config_mappedColorModes">
+        <item>266</item>
+        <item>266</item>
+        <item>265</item>
+        <item>266</item>
+    </integer-array>
+
     <!-- Enable VoLTE, VT, and VoWiFi -->
     <bool name="config_device_volte_available">true</bool>
     <bool name="config_device_vt_available">true</bool>
