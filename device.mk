@@ -372,7 +372,8 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.wifi.supplicant@2.1.vendor \
     vendor.qti.hardware.wifi.supplicant@2.2.vendor \
     vibrator.default \
-    libfingerprint_lhbm_shim
+    libfingerprint_lhbm_shim \
+    FrameworkResOverlay
 
 # Bluetooth profiles (Android 14)
 PRODUCT_PRODUCT_PROPERTIES += \
