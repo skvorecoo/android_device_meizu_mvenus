@@ -67,7 +67,20 @@ PRODUCT_PACKAGES += \
     android.hardware.security.keymint-V1-ndk_platform.vendor \
     android.hardware.security.rkp-V3-ndk.vendor \
     android.hardware.security.secureclock-V1-ndk_platform.vendor \
-    android.hardware.security.sharedsecret-V1-ndk_platform.vendor
+    android.hardware.security.sharedsecret-V1-ndk_platform.vendor \
+    libapexsupport.vendor \
+    libaudioroute.vendor \
+    libcurl.vendor \
+    libexif.vendor \
+    libft2.vendor \
+    libjpeg.vendor \
+    libjsoncpp.vendor \
+    libpng.vendor \
+    libselinux.vendor \
+    libsqlite.vendor \
+    libstagefright_omx.vendor \
+    libstagefright_xmlparser.vendor \
+    libyuv.vendor
 
 # Vendor symlinks
 PRODUCT_PACKAGES += \
