@@ -371,7 +371,12 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.wifi.supplicant@2.0.vendor \
     vendor.qti.hardware.wifi.supplicant@2.1.vendor \
     vendor.qti.hardware.wifi.supplicant@2.2.vendor \
-    vibrator.default
+    vibrator.default \
+    libfingerprint_lhbm_shim
+
+# Overlays
+DEVICE_PACKAGE_OVERLAYS += \
+    $(LOCAL_PATH)/overlay
 
 # Proprietary vendor and ODM blobs
 $(call inherit-product, vendor/meizu/mvenus/mvenus-vendor.mk)

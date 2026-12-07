@@ -1,0 +1,12 @@
+LIBBINDER_NDK {
+    global:
+        AIBinder_Class_define;
+        AIBinder_transact;
+    local:
+        *;
+};
+
+LIBC {
+    global:
+        strncpy;
+};

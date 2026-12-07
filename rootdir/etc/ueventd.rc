@@ -507,3 +507,9 @@ subsystem mem_buf_vm
 
 # devcoredump data attributes
 /sys/class/devcoredump/devcd*                           data                            0600    system  system
+
+# FourSemi FS3001 vibrator
+/sys/class/leds/vibrator   duration   0664   system   system
+/sys/class/leds/vibrator   state      0664   system   system
+/sys/class/leds/vibrator   brightness 0664   system   system
+/sys/class/leds/vibrator   activate   0664   system   system

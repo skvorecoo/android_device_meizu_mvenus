@@ -1,0 +1,13 @@
+cc_library_shared {
+    name: "libfingerprint_lhbm_shim",
+    vendor: true,
+    srcs: ["libfingerprint_lhbm_shim.cpp"],
+    version_script: "libfingerprint_lhbm_shim.map.txt",
+    shared_libs: [
+        "android.hardware.biometrics.common-V3-ndk",
+        "android.hardware.biometrics.fingerprint-V3-ndk",
+        "libbase",
+        "libbinder_ndk",
+        "liblog",
+    ],
+}
