@@ -246,3 +246,6 @@ persist.vendor.camera.privapp.list=org.lineageos.aperture,com.android.camera
 
 # Connectivity Engine (CNE) for VoWiFi / IWLAN
 persist.vendor.cne.feature=1
+
+# Disable Flyme NAS power-on optimization so incoming SMS are delivered immediately
+persist.vendor.radio.poweron_opt=0
