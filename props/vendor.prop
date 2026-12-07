@@ -243,3 +243,6 @@ persist.sys.usb.config=adb
 media.settings.xml=/vendor/etc/media_profiles_parrot_v1.xml
 vendor.camera.aux.packagelist=org.lineageos.aperture,com.android.camera
 persist.vendor.camera.privapp.list=org.lineageos.aperture,com.android.camera
+
+# Connectivity Engine (CNE) for VoWiFi / IWLAN
+persist.vendor.cne.feature=1
