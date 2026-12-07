@@ -4,6 +4,6 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <string name="config_ims_mmtel_package_override_string">org.codeaurora.ims</string>
-    <string name="config_ims_rcs_package_override_string">org.codeaurora.ims</string>
+    <string name="config_ims_mmtel_package" translatable="false">org.codeaurora.ims</string>
+    <string name="config_ims_rcs_package" translatable="false">org.codeaurora.ims</string>
 </resources>
