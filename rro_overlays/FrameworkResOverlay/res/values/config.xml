@@ -4,6 +4,10 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- Navigation bar & SIM hot-swap -->
+    <bool name="config_showNavigationBar">true</bool>
+    <bool name="config_hotswapCapable">true</bool>
+
     <!-- Enable VoLTE, VT, and VoWiFi -->
     <bool name="config_device_volte_available">true</bool>
     <bool name="config_device_vt_available">true</bool>
@@ -13,4 +17,46 @@
     <string name="config_wlan_data_service_package">vendor.qti.iwlan</string>
     <string name="config_wlan_network_service_package">vendor.qti.iwlan</string>
     <string name="config_qualified_networks_service_package">vendor.qti.iwlan</string>
+
+    <!-- Automatic brightness (calibrated from Flyme 11.0.6.1G) -->
+    <bool name="config_automatic_brightness_available">true</bool>
+    <integer-array name="config_autoBrightnessLevels">
+        <item>1</item><item>3</item><item>6</item><item>10</item>
+        <item>50</item><item>100</item><item>200</item><item>300</item>
+        <item>500</item><item>700</item><item>800</item><item>1000</item>
+        <item>1500</item><item>2000</item><item>3000</item><item>5000</item>
+        <item>6000</item><item>8000</item><item>10000</item><item>13000</item>
+        <item>15000</item><item>25000</item><item>65000</item><item>100000</item>
+    </integer-array>
+    <array name="config_autoBrightnessDisplayValuesNits">
+        <item>4.48</item><item>4.48</item><item>26</item><item>30</item>
+        <item>40</item><item>80</item><item>83</item><item>97</item>
+        <item>102</item><item>158</item><item>170</item><item>190</item>
+        <item>250</item><item>310</item><item>393</item><item>500</item>
+        <item>546</item><item>590</item><item>703</item><item>730</item>
+        <item>790</item><item>860</item><item>1080</item><item>1400</item>
+        <item>1650</item>
+    </array>
+    <integer-array name="config_screenBrightnessBacklight">
+        <item>0</item><item>12</item><item>17</item><item>22</item>
+        <item>26</item><item>31</item><item>34</item><item>38</item>
+        <item>40</item><item>52</item><item>61</item><item>68</item>
+        <item>76</item><item>86</item><item>95</item><item>104</item>
+        <item>124</item><item>131</item><item>144</item><item>154</item>
+        <item>164</item><item>175</item><item>181</item><item>187</item>
+        <item>194</item><item>202</item><item>208</item><item>213</item>
+        <item>218</item><item>222</item><item>228</item><item>232</item>
+        <item>240</item><item>245</item><item>250</item><item>255</item>
+    </integer-array>
+    <array name="config_screenBrightnessNits">
+        <item>2.42</item><item>3.55</item><item>4.21</item><item>5</item>
+        <item>6.17</item><item>8.02</item><item>9.23</item><item>10.96</item>
+        <item>12.3</item><item>20.3</item><item>29.5</item><item>39</item>
+        <item>51</item><item>71</item><item>90</item><item>112</item>
+        <item>166</item><item>189</item><item>242</item><item>287</item>
+        <item>340</item><item>410</item><item>455</item><item>500</item>
+        <item>550</item><item>615</item><item>671</item><item>713</item>
+        <item>759</item><item>790</item><item>825</item><item>900</item>
+        <item>1171</item><item>1330</item><item>1496</item><item>1650</item>
+    </array>
 </resources>
