@@ -6,7 +6,4 @@
 <resources>
     <!-- Cap screen recorder at 60 FPS (encoder limit at full resolution) -->
     <integer name="config_screenRecorderMaxFramerate">60</integer>
-
-    <!-- Allow AOD to use low-power hardware STATE_DOZE -->
-    <bool name="doze_display_state_supported">true</bool>
 </resources>
