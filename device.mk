@@ -380,6 +380,8 @@ PRODUCT_PACKAGES += \
     WifiOverlay
 
 # A/B OTA update engine
+PRODUCT_BUILD_GENERIC_OTA_PACKAGE := true
+
 PRODUCT_PACKAGES += \
     otapreopt_script \
     update_engine \
