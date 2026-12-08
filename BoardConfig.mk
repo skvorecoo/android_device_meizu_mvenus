@@ -93,6 +93,7 @@ SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
 
 # A/B OTA (only partitions built from source; stock boot/dtbo/vendor_boot/vendor_dlkm are preserved)
 AB_OTA_UPDATER := true
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.default
 AB_OTA_PARTITIONS := \
     odm \
     product \
