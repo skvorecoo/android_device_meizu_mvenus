@@ -30,10 +30,10 @@
     <bool name="config_device_vt_available">true</bool>
     <bool name="config_device_wfc_ims_available">true</bool>
 
-    <!-- QTI IWLAN (VoWiFi) -->
-    <string name="config_wlan_data_service_package">vendor.qti.iwlan</string>
-    <string name="config_wlan_network_service_package">vendor.qti.iwlan</string>
-    <string name="config_qualified_networks_service_package">vendor.qti.iwlan</string>
+    <!-- AOSP IWLAN (VoWiFi) -->
+    <string name="config_wlan_data_service_package">com.google.android.iwlan</string>
+    <string name="config_wlan_network_service_package">com.google.android.iwlan</string>
+    <string name="config_qualified_networks_service_package">com.google.android.iwlan</string>
 
     <!-- Automatic brightness (calibrated from Flyme 11.0.6.1G) -->
     <bool name="config_automatic_brightness_available">true</bool>

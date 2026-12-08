@@ -375,7 +375,8 @@ PRODUCT_PACKAGES += \
     libfingerprint_lhbm_shim \
     FrameworkResOverlay \
     TelephonyOverlay \
-    CarrierConfigOverlay
+    CarrierConfigOverlay \
+    Iwlan
 
 # Bluetooth profiles (Android 14)
 PRODUCT_PRODUCT_PROPERTIES += \
