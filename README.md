@@ -21,6 +21,5 @@
 
 ## Notes & Known Limitations
 
-- **Bluetooth A2DP hardware offload is disabled** (`ro.bluetooth.a2dp_offload.supported=false`, `persist.bluetooth.a2dp_offload.disabled=true`). Bluetooth audio runs cleanly via the standard AOSP software audio HAL (`bluetooth_audio_policy_configuration_7_0.xml`).
 - **VoWiFi (Wi-Fi Calling) is unverified.** QTI IMS and IWLAN components are included, but end-to-end VoWiFi registration has not been confirmed working (VoLTE and 5G/LTE voice & SMS are verified).
 - **Recommended display refresh rate:** Keep minimum refresh rate at **60 Hz** (with peak at **120 Hz** or **144 Hz**) so the panel's hardware ADFR (LTPO) drops smoothly down to 20 Hz / 1 Hz on idle without unnecessary 30 Hz DSI mode switches.
