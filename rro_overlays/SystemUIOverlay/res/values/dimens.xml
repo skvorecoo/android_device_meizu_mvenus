@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2024 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Extra start padding for rounded screen corners -->
+    <dimen name="status_bar_padding_start">12dp</dimen>
+</resources>
