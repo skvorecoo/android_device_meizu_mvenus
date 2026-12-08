@@ -6,13 +6,17 @@ PRODUCT_SHIPPING_API_LEVEL := 34
 PRODUCT_CHARACTERISTICS := nosdcard
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# Keep the installed Flyme boot chain and kernel modules; build system, vendor, and odm from source.
-PRODUCT_BUILD_BOOT_IMAGE := false
+# Build boot (prebuilt GKI 5.10 + LineageOS ramdisk), dtbo, vendor_dlkm, system, vendor, and odm.
+PRODUCT_BUILD_BOOT_IMAGE := true
 PRODUCT_BUILD_VENDOR_BOOT_IMAGE := false
 PRODUCT_BUILD_RECOVERY_IMAGE := false
 PRODUCT_BUILD_VENDOR_IMAGE := true
 PRODUCT_BUILD_ODM_IMAGE := true
-PRODUCT_BUILD_VENDOR_DLKM_IMAGE := false
+PRODUCT_BUILD_VENDOR_DLKM_IMAGE := true
+
+# Prebuilt GKI 5.10 kernel
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)-kernel/images/Image:kernel
 
 PRODUCT_ODM_PROPERTIES += ro.vendor.qti.va_odm.support=1
 

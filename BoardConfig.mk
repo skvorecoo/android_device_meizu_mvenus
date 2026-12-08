@@ -19,9 +19,24 @@ TARGET_BOARD_PLATFORM := parrot
 TARGET_BOOTLOADER_BOARD_NAME := MeizuVenus
 TARGET_SCREEN_DENSITY := 520
 TARGET_NO_BOOTLOADER := true
-TARGET_NO_KERNEL := true
+
+# Kernel (prebuilt GKI 5.10 + vendor_dlkm modules)
+KERNEL_PATH := $(DEVICE_PATH)-kernel
+TARGET_KERNEL_SOURCE := $(KERNEL_PATH)/kernel-headers
 TARGET_NO_KERNEL_OVERRIDE := true
-TARGET_KERNEL_SOURCE := $(DEVICE_PATH)-kernel/kernel-headers
+BOARD_KERNEL_BASE := 0x00000000
+BOARD_KERNEL_PAGESIZE := 4096
+BOARD_BOOT_HEADER_VERSION := 4
+BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_USES_GENERIC_KERNEL_IMAGE := true
+BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
+BOARD_DTBOIMG_PARTITION_SIZE := 25165824
+BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PATH)/images/dtbo.img
+
+DLKM_MODULES_PATH := $(KERNEL_PATH)/modules/dlkm
+BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(DLKM_MODULES_PATH)/*.ko)
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(patsubst %,$(DLKM_MODULES_PATH)/%,$(shell cat $(DLKM_MODULES_PATH)/modules.load))
+BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(DLKM_MODULES_PATH)/modules.blocklist
 
 BOARD_USES_QCOM_HARDWARE := true
 
@@ -91,17 +106,20 @@ include device/qcom/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
 
-# A/B OTA (only partitions built from source; stock boot/dtbo/vendor_boot/vendor_dlkm are preserved)
+# A/B OTA (stock vendor_boot is preserved across both slots)
 AB_OTA_UPDATER := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.default
 AB_OTA_PARTITIONS := \
+    boot \
+    dtbo \
     odm \
     product \
     system \
     system_ext \
     vbmeta \
     vbmeta_system \
-    vendor
+    vendor \
+    vendor_dlkm
 
 # AVB
 BOARD_AVB_ENABLE := true
