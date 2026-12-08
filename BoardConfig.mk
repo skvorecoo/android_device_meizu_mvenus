@@ -91,7 +91,18 @@ include device/qcom/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
 
-# Local bring-up uses the existing boot chain and fastbootd, without OTA.
+# A/B OTA (only partitions built from source; stock boot/dtbo/vendor_boot/vendor_dlkm are preserved)
+AB_OTA_UPDATER := true
+AB_OTA_PARTITIONS := \
+    odm \
+    product \
+    system \
+    system_ext \
+    vbmeta \
+    vbmeta_system \
+    vendor
+
+# AVB
 BOARD_AVB_ENABLE := true
 BOARD_AVB_KEY_PATH := external/avb/test/data/testkey_rsa4096.pem
 BOARD_AVB_ALGORITHM := SHA256_RSA4096

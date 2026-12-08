@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<device name="Android">
+    <item name="ambient.on.display0">0.1</item>
+    <item name="screen.on.display0">80.76</item>
+    <item name="screen.full.display0">390.18</item>
+    <item name="bluetooth.active">8.87</item>
+    <item name="bluetooth.on">0.8</item>
+    <item name="wifi.on">0.7</item>
+    <item name="wifi.active">168.38</item>
+    <item name="wifi.scan">27.25</item>
+    <item name="audio">43.33</item>
+    <item name="video">49.82</item>
+    <item name="camera.flashlight">80.25</item>
+    <item name="camera.avg">762.32</item>
+    <item name="gps.on">66.93</item>
+    <item name="radio.active">184.3</item>
+    <item name="radio.scanning">103.5</item>
+    <array name="radio.on">
+        <value>15.3</value>
+        <value>3.65</value>
+    </array>
+    <array name="cpu.active">
+        <value>14.36</value>
+    </array>
+    <array name="cpu.clusters.cores">
+        <value>4</value>
+        <value>4</value>
+    </array>
+    <array name="cpu.core_speeds.cluster0">
+        <value>691200</value>
+        <value>806400</value>
+        <value>940800</value>
+        <value>1113600</value>
+        <value>1324800</value>
+        <value>1497600</value>
+        <value>1651200</value>
+        <value>1804800</value>
+        <value>1958400</value>
+    </array>
+    <array name="cpu.core_speeds.cluster1">
+        <value>691200</value>
+        <value>960000</value>
+        <value>1190400</value>
+        <value>1344000</value>
+        <value>1497600</value>
+        <value>1651200</value>
+        <value>1900800</value>
+        <value>2054400</value>
+        <value>2112000</value>
+        <value>2208000</value>
+        <value>2304000</value>
+        <value>2400000</value>
+    </array>
+    <array name="cpu.core_power.cluster0">
+        <value>43.03</value>
+        <value>45.37</value>
+        <value>45.96</value>
+        <value>49.34</value>
+        <value>52.41</value>
+        <value>55.97</value>
+        <value>62.85</value>
+        <value>69.59</value>
+        <value>75.33</value>
+    </array>
+    <array name="cpu.core_power.cluster1">
+        <value>74.33</value>
+        <value>93.6</value>
+        <value>113.91</value>
+        <value>132.81</value>
+        <value>155.19</value>
+        <value>178.07</value>
+        <value>238.58</value>
+        <value>272.15</value>
+        <value>294.43</value>
+        <value>344.21</value>
+        <value>382.27</value>
+        <value>430.09</value>
+    </array>
+    <item name="cpu.idle">7.15</item>
+    <array name="memory.bandwidths">
+        <value>22.7</value>
+    </array>
+    <item name="battery.capacity">5900</item>
+    <item name="wifi.controller.idle">1</item>
+    <item name="wifi.controller.rx">177</item>
+    <item name="wifi.controller.tx">213</item>
+    <array name="wifi.controller.tx_levels">
+    </array>
+    <item name="wifi.controller.voltage">3700</item>
+    <array name="wifi.batchedscan">
+        <value>.0002</value>
+        <value>.002</value>
+        <value>.02</value>
+        <value>.2</value>
+        <value>2</value>
+        <value>0</value>
+        <value>4</value>
+        <value>180.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+    </array>
+    <item name="modem.controller.sleep">0</item>
+    <item name="modem.controller.idle">4</item>
+    <item name="modem.controller.rx">180.8</item>
+    <array name="modem.controller.tx">
+        <value>183.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+        <value>183.8</value>
+    </array>
+    <item name="modem.controller.voltage">3700</item>
+    <item name="bluetooth.controller.idle">0.8</item>
+    <item name="bluetooth.controller.rx">71.5</item>
+    <item name="bluetooth.controller.tx">142.8</item>
+    <item name="bluetooth.controller.voltage">3700</item>
+    <array name="gps.signalqualitybased">
+        <value>0</value>
+        <value>0</value>
+    </array>
+    <item name="gps.voltage">0</item>
+</device>
