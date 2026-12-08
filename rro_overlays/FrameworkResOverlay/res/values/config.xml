@@ -76,6 +76,9 @@
         <item>759</item><item>790</item><item>825</item><item>900</item>
         <item>1171</item><item>1330</item><item>1496</item><item>1650</item>
     </array>
+    <!-- Default idle refresh rate floor (60Hz so panel ADFR drops to 1Hz without 30Hz DSI switches) -->
+    <integer name="config_defaultRefreshRate">60</integer>
+
     <!-- Prevent UDFPS from forcing a 60->144->60 Hz DSI mode switch while LHBM is active,
          which corrupts ILI7838E ADFR/GDSC state and causes 6 FPS + white horizontal lines -->
     <bool name="config_ignoreUdfpsVote">true</bool>
