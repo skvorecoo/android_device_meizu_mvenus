@@ -1,0 +1,27 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!--
+  DisplayDeviceConfig for Meizu Lucky 08 (M431Q / ILI7838E).
+  /vendor/etc/display/starbrightness.xml (loaded by libsynclight.so) linearizes
+  the panel backlight [0..1] in physical nits [2.42..1650] using Meizu's factory
+  Flyme 11.0.6.1G calibration, so AOSP HLG gamma on the UI slider produces a
+  smooth perceptual curve without double-gamma.
+-->
+<displayConfiguration>
+    <name>Built-in Screen</name>
+    <screenBrightnessMap>
+        <point><value>0.000000</value><nits>2.42</nits></point>
+        <point><value>0.544787</value><nits>900.00</nits></point>
+        <point><value>1.000000</value><nits>1650.00</nits></point>
+    </screenBrightnessMap>
+    <screenBrightnessDefault>0.065</screenBrightnessDefault>
+    <highBrightnessMode enabled="true">
+        <transitionPoint>0.544787</transitionPoint>
+        <minimumLux>10000</minimumLux>
+        <timing>
+            <timeWindowSecs>1800</timeWindowSecs>
+            <timeMaxSecs>300</timeMaxSecs>
+            <timeMinSecs>60</timeMinSecs>
+        </timing>
+        <allowInLowPowerMode>false</allowInLowPowerMode>
+    </highBrightnessMode>
+</displayConfiguration>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Factory Flyme 11.0.6.1G status bar height and rounded corner radius -->
+    <dimen name="status_bar_height_portrait">100px</dimen>
+    <dimen name="status_bar_height_default">100px</dimen>
+    <dimen name="rounded_corner_radius">114px</dimen>
+</resources>

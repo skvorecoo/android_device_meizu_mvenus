@@ -37,6 +37,8 @@ PRODUCT_PACKAGES += \
     android.hardware.power-service.lineage-libperfmgr
 
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/display/starbrightness.xml:$(TARGET_COPY_OUT_VENDOR)/etc/display/starbrightness.xml \
+    $(LOCAL_PATH)/configs/displayconfig/display_id_4630947233747351938.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630947233747351938.xml \
     $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
     $(LOCAL_PATH)/rootdir/etc/init.mvenus.power.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.mvenus.power.rc
 
