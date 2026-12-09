@@ -22,12 +22,30 @@ PRODUCT_ODM_PROPERTIES += ro.vendor.qti.va_odm.support=1
 
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
+    hardware/google/interfaces \
+    hardware/google/pixel \
+    hardware/lineage/interfaces/power-libperfmgr \
     hardware/qcom-caf/bootctrl \
     hardware/qcom-caf/common/libqti-perfd-client \
     hardware/qcom-caf/common/memtrack \
     hardware/qcom-caf/thermal \
     vendor/qcom/opensource/usb/etc \
     vendor/qcom/opensource/vibrator
+
+# Power (LineageOS libperfmgr AIDL + ADPF)
+PRODUCT_PACKAGES += \
+    android.hardware.power-service.lineage-libperfmgr
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
+    $(LOCAL_PATH)/rootdir/etc/init.mvenus.power.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.mvenus.power.rc
+
+# Sensors (Screen-off UDFPS Multi-HAL 2.1 sub-HAL)
+PRODUCT_PACKAGES += \
+    sensors.udfps.mvenus
+
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/sensors/hals.conf:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/hals.conf
 
 # Rootdir
 PRODUCT_COPY_FILES += \

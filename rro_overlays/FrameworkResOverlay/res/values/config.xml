@@ -82,6 +82,7 @@
 
     <!-- Doze / AOD polish -->
     <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+    <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.lineageos.sensor.udfps.long_press</string>
 
     <!-- Bluetooth HFP in-band ringing and BLE peripheral mode -->
     <bool name="config_bluetooth_hfp_inband_ringing_support">true</bool>
