@@ -1,1 +1,6 @@
 dontaudit hal_sensors_default property_socket:sock_file write;
+
+# Screen-off UDFPS sub-HAL (sensors.udfps.mvenus.so)
+allow hal_sensors_default input_device:dir r_dir_perms;
+allow hal_sensors_default input_device:chr_file r_file_perms;
+allow hal_sensors_default vendor_sysfs_tp_gesture:file rw_file_perms;

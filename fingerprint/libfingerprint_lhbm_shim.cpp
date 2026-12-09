@@ -7,22 +7,26 @@
 #define LOG_TAG "fingerprint_lhbm_shim"
 
 #include <aidl/android/hardware/biometrics/common/ICancellationSignal.h>
+#include <aidl/android/hardware/biometrics/fingerprint/AcquiredInfo.h>
 #include <aidl/android/hardware/biometrics/fingerprint/ISession.h>
 #include <aidl/android/hardware/biometrics/fingerprint/ISessionCallback.h>
 #include <android-base/file.h>
 #include <android/binder_ibinder.h>
+#include <android/binder_parcel.h>
 #include <dlfcn.h>
 #include <log/log.h>
 
-#include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <cstring>
+#include <mutex>
 #include <string>
 #include <thread>
 
 namespace {
 
 using ::aidl::android::hardware::biometrics::common::ICancellationSignal;
+using ::aidl::android::hardware::biometrics::fingerprint::AcquiredInfo;
 using ::aidl::android::hardware::biometrics::fingerprint::ISession;
 using ::aidl::android::hardware::biometrics::fingerprint::ISessionCallback;
 
@@ -33,18 +37,39 @@ constexpr const char* kSessionCallbackDescriptor =
         "android.hardware.biometrics.fingerprint.ISessionCallback";
 constexpr const char* kCancelDescriptor = "android.hardware.biometrics.common.ICancellationSignal";
 
-std::atomic<bool> gLhbmActive{false};
+// Goodix Flyme vendor acquired codes sent on ISessionCallback::onAcquired(VENDOR, code).
+constexpr int32_t kGoodixVendorCaptureStart = 2;
+constexpr int64_t kAodEarlyUpGuardMs = 500;
+constexpr int64_t kAodSafetyTimeoutMs = 600;
+
+std::mutex gLhbmMutex;
+bool gLhbmActive = false;
+bool gIsAodSession = false;
+bool gCaptureFinished = false;
+uint64_t gLhbmGeneration = 0;
+int64_t gLhbmEnableTimeMs = 0;
+
 AIBinder_Class_onTransact gOrigSessionOnTransact = nullptr;
 AIBinder_Class_onTransact gOrigCancelOnTransact = nullptr;
 AIBinder_Class* gSessionCallbackClass = nullptr;
 
-bool writeLhbm(bool enable) {
+int64_t nowMs() {
+    return std::chrono::duration_cast<std::chrono::milliseconds>(
+                   std::chrono::steady_clock::now().time_since_epoch())
+            .count();
+}
+
+bool writeLhbmLocked(bool enable) {
     const char* value = enable ? "1\n" : "0\n";
     if (!android::base::WriteStringToFile(value, kLhbmPath)) {
         ALOGE("Failed to write %s to %s", enable ? "1" : "0", kLhbmPath);
         return false;
     }
-    gLhbmActive.store(enable);
+    gLhbmActive = enable;
+    if (!enable) {
+        gIsAodSession = false;
+        gCaptureFinished = false;
+    }
     return true;
 }
 
@@ -60,29 +85,134 @@ void waitForLhbmReady() {
     }
 }
 
-void enableLhbm() {
-    if (writeLhbm(true)) {
+bool isAodPointerDown(const AParcel* in) {
+    if (in == nullptr) {
+        return false;
+    }
+    int32_t savedPos = AParcel_getDataPosition(in);
+    int32_t pointerId = 0;
+    binder_status_t st = AParcel_readInt32(in, &pointerId);
+    AParcel_setDataPosition(in, savedPos);
+    // SystemUI UdfpsController::onAodInterrupt passes MotionEvent.INVALID_POINTER_ID (-1).
+    return (st == STATUS_OK && pointerId == -1);
+}
+
+void enableLhbm(bool isAod) {
+    bool written = false;
+    {
+        std::lock_guard<std::mutex> lock(gLhbmMutex);
+        gLhbmGeneration++;
+        gLhbmEnableTimeMs = nowMs();
+        gIsAodSession = isAod;
+        gCaptureFinished = false;
+        written = writeLhbmLocked(true);
+    }
+    if (written) {
         waitForLhbmReady();
     }
 }
 
 void disableLhbmIfActive() {
-    if (gLhbmActive.load()) {
-        writeLhbm(false);
+    std::lock_guard<std::mutex> lock(gLhbmMutex);
+    if (gLhbmActive) {
+        writeLhbmLocked(false);
+    }
+}
+
+void handlePointerUp() {
+    uint64_t timerGen = 0;
+    int64_t remainingMs = 0;
+    {
+        std::lock_guard<std::mutex> lock(gLhbmMutex);
+        if (!gLhbmActive) {
+            return;
+        }
+        int64_t elapsed = nowMs() - gLhbmEnableTimeMs;
+        // Normal screen-on touches (pointerId >= 0) or completed captures turn off LHBM
+        // immediately. For screen-off AOD interrupts that get a premature onPointerUp
+        // before capture finishes, keep LHBM lit until capture/auth completes or timeout.
+        if (!gIsAodSession || gCaptureFinished || elapsed >= kAodEarlyUpGuardMs) {
+            writeLhbmLocked(false);
+            return;
+        }
+        timerGen = gLhbmGeneration;
+        remainingMs = kAodSafetyTimeoutMs - elapsed;
+        if (remainingMs < 100) {
+            remainingMs = 100;
+        }
+    }
+
+    std::thread([timerGen, remainingMs]() {
+        std::this_thread::sleep_for(std::chrono::milliseconds(remainingMs));
+        std::lock_guard<std::mutex> lock(gLhbmMutex);
+        if (gLhbmActive && gLhbmGeneration == timerGen) {
+            writeLhbmLocked(false);
+        }
+    }).detach();
+}
+
+void processOutgoingOnAcquired(AParcel* parcel) {
+    if (parcel == nullptr) {
+        return;
+    }
+    // BpSessionCallback::onAcquired serializes (int8_t info, int32_t vendorCode)
+    // as two 4-byte Parcel words right at the end of the outgoing parcel.
+    constexpr int32_t kPayloadBytes = 8;
+    int32_t endPos = AParcel_getDataPosition(parcel);
+    if (endPos < kPayloadBytes) {
+        return;
+    }
+    int32_t payloadPos = endPos - kPayloadBytes;
+    if (AParcel_setDataPosition(parcel, payloadPos) != STATUS_OK) {
+        return;
+    }
+
+    int8_t rawInfo = 0;
+    int32_t vendorCode = 0;
+    if (AParcel_readByte(parcel, &rawInfo) != STATUS_OK ||
+        AParcel_readInt32(parcel, &vendorCode) != STATUS_OK) {
+        AParcel_setDataPosition(parcel, endPos);
+        return;
+    }
+
+    auto info = static_cast<AcquiredInfo>(rawInfo);
+    if (info == AcquiredInfo::VENDOR && vendorCode == kGoodixVendorCaptureStart) {
+        // Goodix sends (VENDOR, 2) ~15ms after onPointerDown when capture starts.
+        // AOSP treats VENDOR as capture-complete and immediately disables UDFPS display
+        // mode + calls tryAodSendFingerUp(). Remap it to standard AcquiredInfo::START.
+        if (AParcel_setDataPosition(parcel, payloadPos) == STATUS_OK) {
+            AParcel_writeByte(parcel, static_cast<int8_t>(AcquiredInfo::START));
+            AParcel_writeInt32(parcel, 0);
+        }
+        AParcel_setDataPosition(parcel, endPos);
+        return;
+    }
+
+    AParcel_setDataPosition(parcel, endPos);
+
+    if (info == AcquiredInfo::GOOD || info == AcquiredInfo::PARTIAL ||
+        info == AcquiredInfo::INSUFFICIENT || info == AcquiredInfo::SENSOR_DIRTY ||
+        info == AcquiredInfo::TOO_SLOW || info == AcquiredInfo::TOO_FAST ||
+        info == AcquiredInfo::IMMOBILE || info == AcquiredInfo::TOO_BRIGHT) {
+        std::lock_guard<std::mutex> lock(gLhbmMutex);
+        gCaptureFinished = true;
     }
 }
 
 binder_status_t wrappedSessionOnTransact(AIBinder* binder, transaction_code_t code,
                                          const AParcel* in, AParcel* out) {
     if (code == ISession::TRANSACTION_onPointerDown) {
-        enableLhbm();
+        bool isAod = isAodPointerDown(in);
+        enableLhbm(isAod);
         return gOrigSessionOnTransact(binder, code, in, out);
     }
 
     binder_status_t status = gOrigSessionOnTransact(binder, code, in, out);
 
-    if (code == ISession::TRANSACTION_onPointerUp || code == ISession::TRANSACTION_close) {
+    if (code == ISession::TRANSACTION_close) {
         disableLhbmIfActive();
+    } else if (code == ISession::TRANSACTION_onPointerUp) {
+        handlePointerUp();
     }
     return status;
 }
@@ -150,10 +280,12 @@ extern "C" binder_status_t AIBinder_transact(AIBinder* binder, transaction_code_
 
     if (binder != nullptr && gSessionCallbackClass != nullptr &&
         AIBinder_getClass(binder) == gSessionCallbackClass) {
-        if (code == ISessionCallback::TRANSACTION_onAuthenticationSucceeded ||
-            code == ISessionCallback::TRANSACTION_onAuthenticationFailed ||
-            code == ISessionCallback::TRANSACTION_onEnrollmentProgress ||
-            code == ISessionCallback::TRANSACTION_onError) {
+        if (code == ISessionCallback::TRANSACTION_onAcquired && in != nullptr) {
+            processOutgoingOnAcquired(*in);
+        } else if (code == ISessionCallback::TRANSACTION_onAuthenticationSucceeded ||
+                   code == ISessionCallback::TRANSACTION_onAuthenticationFailed ||
+                   code == ISessionCallback::TRANSACTION_onEnrollmentProgress ||
+                   code == ISessionCallback::TRANSACTION_onError) {
             disableLhbmIfActive();
         }
     }

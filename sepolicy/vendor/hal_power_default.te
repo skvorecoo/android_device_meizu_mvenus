@@ -1,0 +1,11 @@
+# Allow libperfmgr Power HAL to tune WALT scheduler and Adreno KGSL nodes
+allow hal_power_default vendor_proc_walt:dir search;
+allow hal_power_default vendor_proc_walt:file rw_file_perms;
+allow hal_power_default vendor_sysfs_kgsl:dir search;
+allow hal_power_default vendor_sysfs_kgsl:file rw_file_perms;
+
+# Keep WALT writable for vendor_init and QTI perf HAL after relabeling /proc/sys/walt
+allow vendor_init vendor_proc_walt:dir search;
+allow vendor_init vendor_proc_walt:file rw_file_perms;
+allow vendor_hal_perf_default vendor_proc_walt:dir search;
+allow vendor_hal_perf_default vendor_proc_walt:file rw_file_perms;
