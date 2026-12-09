@@ -54,27 +54,20 @@
         <item>790</item><item>860</item><item>1080</item><item>1400</item>
         <item>1650</item>
     </array>
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.0</item>
+    <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
+    <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.065</item>
+    <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.006</item>
+    <item name="config_screenBrightnessMinimumDimAmountFloat" format="float" type="dimen">0.003</item>
     <integer-array name="config_screenBrightnessBacklight">
-        <item>0</item><item>12</item><item>17</item><item>22</item>
-        <item>26</item><item>31</item><item>34</item><item>38</item>
-        <item>40</item><item>52</item><item>61</item><item>68</item>
-        <item>76</item><item>86</item><item>95</item><item>104</item>
-        <item>124</item><item>131</item><item>144</item><item>154</item>
-        <item>164</item><item>175</item><item>181</item><item>187</item>
-        <item>194</item><item>202</item><item>208</item><item>213</item>
-        <item>218</item><item>222</item><item>228</item><item>232</item>
-        <item>240</item><item>245</item><item>250</item><item>255</item>
+        <item>0</item>
+        <item>139</item>
+        <item>255</item>
     </integer-array>
     <array name="config_screenBrightnessNits">
-        <item>2.42</item><item>3.55</item><item>4.21</item><item>5</item>
-        <item>6.17</item><item>8.02</item><item>9.23</item><item>10.96</item>
-        <item>12.3</item><item>20.3</item><item>29.5</item><item>39</item>
-        <item>51</item><item>71</item><item>90</item><item>112</item>
-        <item>166</item><item>189</item><item>242</item><item>287</item>
-        <item>340</item><item>410</item><item>455</item><item>500</item>
-        <item>550</item><item>615</item><item>671</item><item>713</item>
-        <item>759</item><item>790</item><item>825</item><item>900</item>
-        <item>1171</item><item>1330</item><item>1496</item><item>1650</item>
+        <item>2.42</item>
+        <item>900.5</item>
+        <item>1650</item>
     </array>
     <!-- Prevent UDFPS from forcing a 60->144->60 Hz DSI mode switch while LHBM is active,
          which corrupts ILI7838E ADFR/GDSC state and causes 6 FPS + white horizontal lines -->
@@ -83,6 +76,11 @@
     <!-- Doze / AOD polish -->
     <bool name="config_dozeAfterScreenOffByDefault">true</bool>
     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.lineageos.sensor.udfps.long_press</string>
+
+    <!-- Built-in display cutout (factory Flyme 11.0.6.1G values for M431Q) -->
+    <string name="config_mainBuiltInDisplayCutout" translatable="false">M0,76m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0</string>
+    <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M 0.0,0.0 h 62 v 100 h -62 Z</string>
+    <bool name="config_fillMainBuiltInDisplayCutout">true</bool>
 
     <!-- Bluetooth HFP in-band ringing and BLE peripheral mode -->
     <bool name="config_bluetooth_hfp_inband_ringing_support">true</bool>
