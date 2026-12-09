@@ -58,7 +58,7 @@ PRODUCT_PACKAGES += \
     init.qcom.usb.rc \
     init.qcom.usb.sh \
     vendor.qti.hardware.memtrack-service \
-    vendor.qti.hardware.vibrator.service \
+    android.hardware.vibrator-service.mvenus \
     vendor.qti.hardware.display.composer-service.xml \
     vndservice \
     vndservicemanager \
@@ -381,6 +381,7 @@ PRODUCT_PACKAGES += \
     TelephonyOverlay \
     CarrierConfigOverlay \
     SystemUIOverlay \
+    SettingsOverlay \
     WifiOverlay
 
 # A/B OTA update engine
