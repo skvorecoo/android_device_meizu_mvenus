@@ -2,3 +2,10 @@ service vendor.vibrator.mvenus /vendor/bin/hw/android.hardware.vibrator-service.
     class hal
     user system
     group system input
+
+# The FS3001 driver defaults bypass_system_gain to 1 from the DT, which forces
+# every FF playback to maximum gain and makes the user vibration intensity
+# setting ineffective. Clear it once Android has booted so the HAL's FF_GAIN
+# (and therefore the framework amplitude scaling) is honoured.
+on property:sys.boot_completed=1
+    write /sys/class/leds/vibrator/bypass_system_gain 0
