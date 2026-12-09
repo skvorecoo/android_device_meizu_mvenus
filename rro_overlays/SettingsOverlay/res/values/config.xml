@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2024 The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Expose 3-level vibration intensity sliders for FS3001 CAP_AMPLITUDE_CONTROL -->
+    <integer name="config_vibration_supported_intensity_levels">3</integer>
+</resources>
