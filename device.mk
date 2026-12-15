@@ -301,7 +301,7 @@ PRODUCT_PACKAGES += \
     libbinderdebug.vendor \
     libbluetooth_audio_session \
     libbundlewrapper \
-    libcamera2ndk_vendor \
+    libcamera2ndk_vendor:32 \
     libcodec2_hidl@1.0.vendor \
     libcodec2_hidl_plugin \
     libcodec2_vndk.vendor \

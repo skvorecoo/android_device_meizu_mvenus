@@ -1,3 +1,7 @@
+# Flyme AIDL face service
+/vendor/bin/hw/vendor\.hardware\.biometrics\.face\.odm-service u:object_r:hal_face_default_exec:s0
+/data/vendor/x_face_unlock(/.*)? u:object_r:face_vendor_data_file:s0
+
 # Goodix fingerprint HAL
 /vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.mvenus u:object_r:hal_fingerprint_default_exec:s0
 /dev/goodix_fp u:object_r:vendor_goodix_fp_device:s0

@@ -19,4 +19,7 @@
         <item>265</item>
         <item>3</item>
     </integer-array>
+    <!-- The face HAL opens the camera and renders to the enrollment surface. -->
+    <bool name="config_face_enroll_hal_controls_preview">true</bool>
+    <bool name="config_face_education_static_illustration">true</bool>
 </resources>

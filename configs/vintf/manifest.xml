@@ -3,6 +3,11 @@
         manifest_T82431AA1.xml
 -->
 <manifest version="4.0" type="device" target-level="6">
+    <hal format="aidl">
+        <name>android.hardware.biometrics.face</name>
+        <version>1</version>
+        <fqname>IFace/default</fqname>
+    </hal>
     <hal format="hidl">
         <name>android.hardware.audio</name>
         <transport>hwbinder</transport>
