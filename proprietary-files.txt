@@ -68,7 +68,6 @@ vendor/bin/hw/android.hardware.security.keymint-service-qti
 vendor/bin/hw/android.hardware.thermal@2.0-service.qti-v2
 vendor/bin/hw/capabilityconfigstoretest
 vendor/bin/hw/qcrilNrd
-vendor/bin/hw/qfp-daemon
 vendor/bin/hw/vendor.display.color@1.0-service
 vendor/bin/hw/vendor.hardware.biometrics.face.odm-service
 vendor/bin/hw/vendor.meizu.hardware.fido@2.0-service
@@ -473,7 +472,6 @@ vendor/etc/init/vendor.sensors.qesdk.rc
 vendor/etc/init/vendor.sensors.qti.rc
 vendor/etc/init/vendor.sensors.sscrpcd.rc
 vendor/etc/init/vendor.wlan.lowirpcd.rc
-vendor/etc/init/vendor_flash_recovery.rc
 vendor/etc/init/vmmgr.rc
 vendor/etc/init/wfdvndservice.rc
 vendor/etc/izat.conf
@@ -2475,7 +2473,6 @@ vendor/lib64/libqdpr.so
 vendor/lib64/libqdutils.so
 vendor/lib64/libqesdk.so
 vendor/lib64/libqesdk_manager.so
-vendor/lib64/libqfp-service.so
 vendor/lib64/libqisl.so
 vendor/lib64/libqll.so
 vendor/lib64/libqll10.so

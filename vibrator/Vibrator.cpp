@@ -94,7 +94,7 @@ int openFshapticDevice(bool* supportGain) {
             continue;
         }
 
-        if (testBit(FF_CONSTANT, ffBits) || testBit(FF_PERIODIC, ffBits)) {
+        if (testBit(FF_CONSTANT, ffBits)) {
             *supportGain = testBit(FF_GAIN, ffBits);
             LOG(INFO) << "Opened " << name << " at " << devPath
                       << " (FF_GAIN=" << (*supportGain ? "true" : "false") << ")";

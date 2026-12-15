@@ -101,10 +101,6 @@
     <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M 0.0,0.0 h 62 v 125 h -62 Z</string>
     <bool name="config_fillMainBuiltInDisplayCutout">true</bool>
 
-    <!-- Bluetooth HFP in-band ringing and BLE peripheral mode -->
-    <bool name="config_bluetooth_hfp_inband_ringing_support">true</bool>
-    <bool name="config_bluetooth_le_peripheral_mode_supported">true</bool>
-
     <!-- Wi-Fi Display (Miracast) -->
     <bool name="config_enableWifiDisplay">true</bool>
     <bool name="config_wifiDisplaySupportsProtectedBuffers">true</bool>

@@ -39,6 +39,7 @@ constexpr char kLhbm[] = "/sys/class/meizu/lcm/display/Lhbm";
 constexpr char kLhbmState[] = "/sys/class/meizu/lcm/display/Lhbm_state";
 constexpr auto kAodEarlyUpGuard = 500ms;
 constexpr auto kAodSafetyTimeout = 600ms;
+constexpr auto kCancelTimeout = 2000ms;
 constexpr int32_t kVendorBase = 1000;
 constexpr int32_t kCaptureStarted = 1002;
 
@@ -147,6 +148,11 @@ class LhbmTimer {
 };
 
 LhbmTimer& lhbmTimer() {
+    static LhbmTimer timer;
+    return timer;
+}
+
+LhbmTimer& cancelTimer() {
     static LhbmTimer timer;
     return timer;
 }
@@ -491,13 +497,32 @@ ScopedAStatus Session::cancel(uint64_t operation) {
     if (result != 0) {
         ALOGW("Goodix cancel returned %d", result);
     }
+    cancelTimer().schedule(
+            [target = std::weak_ptr<Session>(ref<Session>()), operation] {
+                std::shared_ptr<ISessionCallback> callback;
+                if (auto session = target.lock()) {
+                    std::lock_guard guard(session->mLock);
+                    if (session->mClosed || session->mOperation != Operation::Canceling ||
+                        session->mOperationNumber != operation) {
+                        return;
+                    }
+                    ALOGW("Goodix cancel timed out; recovering session to Idle");
+                    ++session->mOperationNumber;
+                    session->finish();
+                    callback = session->mCallback;
+                }
+                if (callback) {
+                    callbacks().post([callback] { callback->onError(Error::CANCELED, 0); });
+                }
+            },
+            std::chrono::steady_clock::now() + kCancelTimeout);
     return ScopedAStatus::ok();
 }
 
 int Session::cancelCapture() {
     setLhbm(false);
     const int result = mDevice->cancel(mDevice);
-    if (result == 0) mOperation = Operation::Canceling;
+    mOperation = Operation::Canceling;
     return result;
 }
 

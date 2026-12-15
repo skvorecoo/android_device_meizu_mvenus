@@ -36,7 +36,6 @@ ro.vendor.perf.scroll_opt=1
 wifi.aware.interface=wifi-aware0
 ro.incremental.enable=yes
 vendor.meizu.ifaa.version=4
-persist.vendor.qfp=true
 ro.vendor.qspm.enable=true
 persist.vendor.radio.enableadvancedscan=true
 persist.sys.fuse.passthrough.enable=true

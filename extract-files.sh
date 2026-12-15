@@ -83,4 +83,23 @@ if [ -f "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media
        "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_V1_0.xml"
 fi
 
+if [ -z "${SECTION}" ]; then
+    for entry in \
+        "vendor/lib64/hw/gf_fingerprint.default.so:d77d4cadcaa85941244dd337d3585ee1038692ec" \
+        "vendor/lib64/libgf_hal.so:b02d27ca80dbbd8051901b0f4846aad898e0341e"; do
+        rel="${entry%%:*}"
+        expected="${entry##*:}"
+        path="${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/${rel}"
+        if [ ! -f "${path}" ]; then
+            echo "ERROR: Missing ABI-coupled Goodix blob: ${rel}" >&2
+            exit 1
+        fi
+        actual="$(sha1sum "${path}" | awk '{print $1}')"
+        if [ "${actual}" != "${expected}" ]; then
+            echo "ERROR: SHA-1 mismatch for ${rel}: expected ${expected}, got ${actual}" >&2
+            exit 1
+        fi
+    done
+fi
+
 "${MY_DIR}/setup-makefiles.sh"
