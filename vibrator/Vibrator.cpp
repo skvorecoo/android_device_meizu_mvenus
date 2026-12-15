@@ -135,24 +135,36 @@ class CallbackTimer {
 
     void schedule(std::chrono::steady_clock::time_point deadline,
                   std::shared_ptr<IVibratorCallback> callback) {
+        std::shared_ptr<IVibratorCallback> oldCb;
         {
             std::lock_guard<std::mutex> lock(mLock);
+            oldCb = std::move(mPendingCallback);
             mDeadline = deadline;
             mPendingCallback = std::move(callback);
             mHasTask = (mPendingCallback != nullptr);
             ++mGeneration;
         }
         mCv.notify_one();
+        if (oldCb) {
+            oldCb->onComplete();
+        }
     }
 
-    void cancel() {
+    void cancel(bool notify = false) {
+        std::shared_ptr<IVibratorCallback> cb;
         {
             std::lock_guard<std::mutex> lock(mLock);
+            if (notify) {
+                cb = std::move(mPendingCallback);
+            }
             mPendingCallback = nullptr;
             mHasTask = false;
             ++mGeneration;
         }
         mCv.notify_one();
+        if (cb) {
+            cb->onComplete();
+        }
     }
 
   private:
@@ -221,9 +233,6 @@ bool mapEffect(Effect effect, int32_t* durationMs) {
         case Effect::HEAVY_CLICK:
             *durationMs = 35;
             return true;
-        case Effect::DOUBLE_CLICK:
-            *durationMs = 50;
-            return true;
         default:
             return false;
     }
@@ -239,7 +248,7 @@ class Vibrator : public BnVibrator {
     }
 
     ~Vibrator() override {
-        mTimer.cancel();
+        mTimer.cancel(false);
         if (mFd >= 0) {
             if (mCurrEffectId >= 0) {
                 TEMP_FAILURE_RETRY(ioctl(mFd, EVIOCRMFF, mCurrEffectId));
@@ -258,8 +267,9 @@ class Vibrator : public BnVibrator {
     }
 
     ndk::ScopedAStatus off() override {
-        mTimer.cancel();
+        mTimer.cancel(true);
         std::lock_guard<std::mutex> lock(mLock);
+        mUserMagnitude = kStrongMagnitude;
         if (mFd >= 0) {
             stopLocked();
         } else {
@@ -297,7 +307,7 @@ class Vibrator : public BnVibrator {
                     std::chrono::steady_clock::now() + std::chrono::milliseconds(effectiveMs),
                     callback);
         } else {
-            mTimer.cancel();
+            mTimer.cancel(true);
         }
         return ndk::ScopedAStatus::ok();
     }
@@ -347,7 +357,7 @@ class Vibrator : public BnVibrator {
                     std::chrono::steady_clock::now() + std::chrono::milliseconds(durationMs),
                     callback);
         } else {
-            mTimer.cancel();
+            mTimer.cancel(true);
         }
 
         *_aidl_return = durationMs;
@@ -356,8 +366,11 @@ class Vibrator : public BnVibrator {
 
     ndk::ScopedAStatus getSupportedEffects(std::vector<Effect>* _aidl_return) override {
         *_aidl_return = {
-                Effect::CLICK,       Effect::DOUBLE_CLICK, Effect::TICK,
-                Effect::THUD,        Effect::POP,          Effect::HEAVY_CLICK,
+                Effect::CLICK,
+                Effect::TICK,
+                Effect::THUD,
+                Effect::POP,
+                Effect::HEAVY_CLICK,
                 Effect::TEXTURE_TICK,
         };
         return ndk::ScopedAStatus::ok();

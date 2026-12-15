@@ -68,6 +68,7 @@ function blob_fixup() {
             ;;
         vendor/etc/init/hw/init.target.rc)
             sed -i '/^#goodix fingerprint$/,+4d' "${2}"
+            sed -i 's|chmod 0666 /mnt/vendor/persist/fingerprint|chmod 0770 /mnt/vendor/persist/fingerprint|' "${2}"
             ;;
     esac
 }

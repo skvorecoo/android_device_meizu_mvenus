@@ -3,6 +3,9 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 PRODUCT_SHIPPING_API_LEVEL := 34
+# GRF API 31 (FCM 6): ap2a forces BOARD_API_LEVEL := 202404, which would make
+# init compute ro.vendor.api_level=34 and fail DeviceManifestTest.ShippingFcmVersion.
+PRODUCT_VENDOR_PROPERTY_BLACKLIST += ro.board.api_level
 PRODUCT_CHARACTERISTICS := nosdcard
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 

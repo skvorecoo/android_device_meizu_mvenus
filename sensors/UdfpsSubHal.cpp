@@ -207,6 +207,7 @@ class UdfpsSubHal : public ISensorsSubHal {
             close(mWakeFd);
             mWakeFd = -1;
         }
+        setFodGestureEnabled(false);
     }
 
     Return<void> getSensorsList_2_1(getSensorsList_2_1_cb _hidl_cb) override {
@@ -224,6 +225,9 @@ class UdfpsSubHal : public ISensorsSubHal {
             return Result::BAD_VALUE;
         }
         std::lock_guard<std::mutex> lock(mLock);
+        // Keep FOD gesture armed across deactivate(false) on wake-up so
+        // goodix_ts_suspend() sees kGestureFodBit already set before
+        // DozeSensors calls activate(true) after screen-off.
         if (enabled && !setFodGestureEnabled(true)) {
             return Result::INVALID_OPERATION;
         }

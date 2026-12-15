@@ -176,10 +176,6 @@ T readValue(const void* data, size_t offset) {
     return value;
 }
 
-ScopedAStatus illegalState() {
-    return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
-}
-
 HardwareAuthToken toAidlToken(const hw_auth_token_t& token) {
     HardwareAuthToken out;
     out.challenge = static_cast<int64_t>(token.challenge);
@@ -331,7 +327,10 @@ void Session::makeCancellation(std::shared_ptr<ICancellationSignal>* out) {
 
 ScopedAStatus Session::generateChallenge() {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring generateChallenge in invalid session state");
+        return ScopedAStatus::ok();
+    }
     start(Operation::Generate);
     reportStartError(mDevice->generateChallenge(mDevice));
     return ScopedAStatus::ok();
@@ -339,7 +338,10 @@ ScopedAStatus Session::generateChallenge() {
 
 ScopedAStatus Session::revokeChallenge(int64_t challenge) {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring revokeChallenge in invalid session state");
+        return ScopedAStatus::ok();
+    }
     start(Operation::Revoke);
     // The wrapper sends message 8 even if the challenge no longer exists.
     mDevice->revokeChallenge(mDevice, static_cast<uint64_t>(challenge));
@@ -349,7 +351,11 @@ ScopedAStatus Session::revokeChallenge(int64_t challenge) {
 ScopedAStatus Session::enroll(const HardwareAuthToken& token,
                               std::shared_ptr<ICancellationSignal>* cancellation) {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring enroll in invalid session state");
+        *cancellation = ndk::SharedRefBase::make<Cancellation>(ref<Session>(), 0);
+        return ScopedAStatus::ok();
+    }
     start(Operation::Enroll);
     makeCancellation(cancellation);
     if (token.mac.size() != sizeof(hw_auth_token_t::hmac)) {
@@ -370,7 +376,11 @@ ScopedAStatus Session::enrollWithContext(const HardwareAuthToken& token,
 ScopedAStatus Session::authenticate(int64_t operationId,
                                     std::shared_ptr<ICancellationSignal>* cancellation) {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring authenticate in invalid session state");
+        *cancellation = ndk::SharedRefBase::make<Cancellation>(ref<Session>(), 0);
+        return ScopedAStatus::ok();
+    }
     start(Operation::Authenticate);
     makeCancellation(cancellation);
     mAuthOperationId = static_cast<uint64_t>(operationId);
@@ -386,7 +396,11 @@ ScopedAStatus Session::authenticateWithContext(
 
 ScopedAStatus Session::detectInteraction(std::shared_ptr<ICancellationSignal>* cancellation) {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring detectInteraction in invalid session state");
+        *cancellation = ndk::SharedRefBase::make<Cancellation>(ref<Session>(), 0);
+        return ScopedAStatus::ok();
+    }
     makeCancellation(cancellation);
     callbacks().post([callback = mCallback] { callback->onError(Error::UNABLE_TO_PROCESS, 0); });
     return ScopedAStatus::ok();
@@ -399,7 +413,10 @@ ScopedAStatus Session::detectInteractionWithContext(
 
 ScopedAStatus Session::enumerateEnrollments() {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring enumerateEnrollments in invalid session state");
+        return ScopedAStatus::ok();
+    }
     start(Operation::Enumerate);
     reportStartError(mDevice->enumerate(mDevice));
     return ScopedAStatus::ok();
@@ -407,10 +424,15 @@ ScopedAStatus Session::enumerateEnrollments() {
 
 ScopedAStatus Session::removeEnrollments(const std::vector<int32_t>& ids) {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring removeEnrollments in invalid session state");
+        return ScopedAStatus::ok();
+    }
     if (ids.size() > kMaxEnrollments ||
         std::find(ids.begin(), ids.end(), 0) != ids.end()) {
-        return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+        ALOGW("Invalid enrollment IDs passed to removeEnrollments");
+        callbacks().post([callback = mCallback] { callback->onError(Error::UNABLE_TO_PROCESS, 0); });
+        return ScopedAStatus::ok();
     }
     start(Operation::Remove);
     // The returned status can describe only the last ID. The callback lists
@@ -421,7 +443,10 @@ ScopedAStatus Session::removeEnrollments(const std::vector<int32_t>& ids) {
 
 ScopedAStatus Session::getAuthenticatorId() {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring getAuthenticatorId in invalid session state");
+        return ScopedAStatus::ok();
+    }
     const int64_t id = static_cast<int64_t>(mDevice->getAuthenticatorId(mDevice));
     callbacks().post([callback = mCallback, id] { callback->onAuthenticatorIdRetrieved(id); });
     return ScopedAStatus::ok();
@@ -429,7 +454,10 @@ ScopedAStatus Session::getAuthenticatorId() {
 
 ScopedAStatus Session::invalidateAuthenticatorId() {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring invalidateAuthenticatorId in invalid session state");
+        return ScopedAStatus::ok();
+    }
     start(Operation::Invalidate);
     mDevice->invalidateAuthenticatorId(mDevice);
     return ScopedAStatus::ok();
@@ -437,7 +465,10 @@ ScopedAStatus Session::invalidateAuthenticatorId() {
 
 ScopedAStatus Session::resetLockout(const HardwareAuthToken& token) {
     std::lock_guard lock(mLock);
-    if (!canStart()) return illegalState();
+    if (!canStart()) {
+        ALOGW("Ignoring resetLockout in invalid session state");
+        return ScopedAStatus::ok();
+    }
     const int result = token.mac.size() == sizeof(hw_auth_token_t::hmac)
             ? resetGoodixLockout(mDevice, toGoodixToken(token)) : -EINVAL;
     callbacks().post([callback = mCallback, result] {
@@ -457,7 +488,9 @@ ScopedAStatus Session::cancel(uint64_t operation) {
         return ScopedAStatus::ok();
     }
     const int result = cancelCapture();
-    if (result != 0) return ScopedAStatus::fromServiceSpecificError(result);
+    if (result != 0) {
+        ALOGW("Goodix cancel returned %d", result);
+    }
     return ScopedAStatus::ok();
 }
 
@@ -637,7 +670,15 @@ void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
 }
 
 bool Session::setLhbm(bool enable) {
-    if (mLit == enable) return true;
+    if (mLit == enable) {
+        if (enable) {
+            mCaptureFinished = false;
+            mAodReleasePending = false;
+            ++mLhbmGeneration;
+            mLitSince = std::chrono::steady_clock::now();
+        }
+        return true;
+    }
     if (!android::base::WriteStringToFile(enable ? "1\n" : "0\n", kLhbm)) {
         ALOGE("Set LHBM to %d: %s", enable, strerror(errno));
         return false;
@@ -652,21 +693,27 @@ bool Session::setLhbm(bool enable) {
 }
 
 ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod) {
+    uint64_t generation = 0;
     {
         std::lock_guard lock(mLock);
-        if (mClosed) return illegalState();
+        if (mClosed) return ScopedAStatus::ok();
         if (mOperation != Operation::Enroll && mOperation != Operation::Authenticate) {
             return ScopedAStatus::ok();
         }
-        if (!setLhbm(true)) return ScopedAStatus::fromServiceSpecificError(EIO);
+        if (!setLhbm(true)) return ScopedAStatus::ok();
         mPointerId = pointerId;
         mIsAod = isAod;
         mAodReleasePending = false;
         ++mLhbmGeneration;
+        generation = mLhbmGeneration;
     }
     // The stock pointer and UI-ready methods are no-ops; the Goodix driver
     // gets touches directly. Wait briefly for the panel to apply illumination.
     for (int attempt = 0; attempt < 20; ++attempt) {
+        {
+            std::lock_guard lock(mLock);
+            if (mClosed || !mLit || mLhbmGeneration != generation) break;
+        }
         std::string state;
         if (android::base::ReadFileToString(kLhbmState, &state) &&
             state.find("11") != std::string::npos) break;
@@ -677,12 +724,13 @@ ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod) {
 
 ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod) {
     std::lock_guard lock(mLock);
-    if (mClosed) return illegalState();
+    if (mClosed) return ScopedAStatus::ok();
     if (!mLit || pointerId != mPointerId || mAodReleasePending) return ScopedAStatus::ok();
     const bool aod = mIsAod || isAod;
     if (!aod || mCaptureFinished ||
         std::chrono::steady_clock::now() >= mLitSince + kAodEarlyUpGuard) {
-        return setLhbm(false) ? ScopedAStatus::ok() : ScopedAStatus::fromServiceSpecificError(EIO);
+        setLhbm(false);
+        return ScopedAStatus::ok();
     }
     mAodReleasePending = true;
     lhbmTimer().schedule(
@@ -714,24 +762,24 @@ ScopedAStatus Session::onPointerUpWithContext(const PointerContext& context) {
 
 ScopedAStatus Session::onPointerCancelWithContext(const PointerContext&) {
     std::lock_guard lock(mLock);
-    if (mClosed) return illegalState();
+    if (mClosed) return ScopedAStatus::ok();
     setLhbm(false);
     return ScopedAStatus::ok();
 }
 
 ScopedAStatus Session::onContextChanged(const common::OperationContext&) {
     std::lock_guard lock(mLock);
-    return mClosed ? illegalState() : ScopedAStatus::ok();
+    return ScopedAStatus::ok();
 }
 
 ScopedAStatus Session::setIgnoreDisplayTouches(bool) {
     std::lock_guard lock(mLock);
-    return mClosed ? illegalState() : ScopedAStatus::ok();
+    return ScopedAStatus::ok();
 }
 
 ScopedAStatus Session::onUiReady() {
     std::lock_guard lock(mLock);
-    return mClosed ? illegalState() : ScopedAStatus::ok();
+    return ScopedAStatus::ok();
 }
 
 }  // namespace mvenus

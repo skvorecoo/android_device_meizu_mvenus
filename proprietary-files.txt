@@ -552,7 +552,6 @@ vendor/etc/permissions/android.hardware.camera.raw.xml
 vendor/etc/permissions/android.hardware.fingerprint.xml
 vendor/etc/permissions/android.hardware.hardware_keystore.xml
 vendor/etc/permissions/android.hardware.keystore.app_attest_key.xml
-vendor/etc/permissions/android.hardware.light.xml
 vendor/etc/permissions/android.hardware.location.gps.xml
 vendor/etc/permissions/android.hardware.opengles.aep.xml
 vendor/etc/permissions/android.hardware.telephony.cdma.xml
@@ -578,7 +577,6 @@ vendor/etc/permissions/android.software.verified_boot.xml
 vendor/etc/permissions/android.software.vulkan.deqp.level.xml
 vendor/etc/permissions/handheld_core_hardware.xml
 vendor/etc/permissions/noRil/apq_excluded_telephony_features.xml
-vendor/etc/permissions/qti_fingerprint_interface.xml
 vendor/etc/permissions/sku_parrot/android.hardware.sensor.accelerometer.xml
 vendor/etc/permissions/sku_parrot/android.hardware.sensor.gyroscope.xml
 vendor/etc/permissions/sku_parrot/android.hardware.sensor.light.xml
@@ -591,8 +589,6 @@ vendor/etc/permissions/sku_ravelin/android.hardware.sensor.light.xml
 vendor/etc/permissions/sku_ravelin/android.hardware.sensor.proximity.xml
 vendor/etc/permissions/sku_ravelin/android.hardware.sensor.stepcounter.xml
 vendor/etc/permissions/sku_ravelin/android.hardware.sensor.stepdetector.xml
-vendor/etc/permissions/vendor-qti-hardware-sensorscalibrate.xml
-vendor/etc/permissions/vendor.qti.hardware.factory.xml
 vendor/etc/powerhint.xml
 vendor/etc/public.libraries.txt
 vendor/etc/pwr/GamePowerOptFeature.xml
@@ -2125,7 +2121,7 @@ vendor/lib64/hw/camera.qcom.so
 vendor/lib64/hw/com.dsi.ant@1.0-impl.so
 vendor/lib64/hw/com.qti.chi.override.so
 vendor/lib64/hw/faceunlock_ca.default.so
-vendor/lib64/hw/gf_fingerprint.default.so
+vendor/lib64/hw/gf_fingerprint.default.so|d77d4cadcaa85941244dd337d3585ee1038692ec
 vendor/lib64/hw/sound_trigger.primary.parrot.so
 vendor/lib64/hw/vendor.qti.esepowermanager@1.1-impl.so
 vendor/lib64/hw/vendor.qti.hardware.alarm@1.0-impl.so
@@ -2299,7 +2295,7 @@ vendor/lib64/libgarden.so
 vendor/lib64/libgarden_haltests_e2e.so
 vendor/lib64/libgdtap.so
 vendor/lib64/libgeofencing.so
-vendor/lib64/libgf_hal.so
+vendor/lib64/libgf_hal.so|b02d27ca80dbbd8051901b0f4846aad898e0341e
 vendor/lib64/libgnss.so
 vendor/lib64/libgnsspps.so
 vendor/lib64/libgps.utils.so
