@@ -239,8 +239,6 @@ persist.sys.meizu.wmark_extra_free_kbytes_8g=38912
 persist.sys.meizu.wmark_extra_free_kbytes_12g=34816
 persist.sys.meizu.wmark_extra_free_kbytes_16g=35840
 vendor.usb.controller=a600000.dwc3
-persist.vendor.usb.config=adb
-persist.sys.usb.config=adb
 
 # Camera & Media profiles (4K / auxiliary lenses)
 media.settings.xml=/vendor/etc/media_profiles_parrot_v1.xml

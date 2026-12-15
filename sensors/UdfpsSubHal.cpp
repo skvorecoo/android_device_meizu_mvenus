@@ -107,16 +107,16 @@ int openTouchInputDevice(std::string* cachedPath) {
     return foundFd;
 }
 
-uint32_t readGestureMask() {
+bool readGestureMask(uint32_t* outMask) {
     int fd = open(kGestureControlPath, O_RDONLY | O_CLOEXEC);
     if (fd < 0) {
-        return 0;
+        return false;
     }
     char buf[64] = {0};
     ssize_t n = read(fd, buf, sizeof(buf) - 1);
     close(fd);
     if (n <= 0) {
-        return 0;
+        return false;
     }
     // goodix_core_gt9916 gesture_control_show formats as "hxl: 0x%08x \n"
     const char* hex = strstr(buf, "0x");
@@ -124,14 +124,24 @@ uint32_t readGestureMask() {
         hex = strstr(buf, "0X");
     }
     if (!hex) {
-        return 0;
+        return false;
     }
-    return static_cast<uint32_t>(strtoul(hex, nullptr, 16));
+    char* endptr = nullptr;
+    unsigned long parsed = strtoul(hex, &endptr, 16);
+    if (endptr == hex) {
+        return false;
+    }
+    *outMask = static_cast<uint32_t>(parsed);
+    return true;
 }
 
 bool setFodGestureEnabled(bool enabled) {
     // Preserve other gesture bits (e.g. DT2W) when updating FOD enable bit.
-    uint32_t mask = readGestureMask();
+    uint32_t mask = 0;
+    if (!readGestureMask(&mask)) {
+        ALOGE("Failed to read %s; refusing to overwrite gesture mask", kGestureControlPath);
+        return false;
+    }
     if (enabled) {
         mask |= (kGestureMasterBit | kGestureFodBit);
     } else {
@@ -214,12 +224,10 @@ class UdfpsSubHal : public ISensorsSubHal {
             return Result::BAD_VALUE;
         }
         std::lock_guard<std::mutex> lock(mLock);
-        mEnabled.store(enabled);
-        if (enabled) {
-            // Keep FOD gesture armed across screen-on so goodix_ts_suspend sees
-            // fod_gesture_status=1 before DozeSensors calls activate(true).
-            setFodGestureEnabled(true);
+        if (enabled && !setFodGestureEnabled(true)) {
+            return Result::INVALID_OPERATION;
         }
+        mEnabled.store(enabled);
         wakeReader();
         ALOGI("Screen-off UDFPS sensor %s", enabled ? "enabled" : "disabled");
         return Result::OK;

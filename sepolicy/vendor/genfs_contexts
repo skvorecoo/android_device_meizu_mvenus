@@ -5,3 +5,6 @@ genfscon sysfs /devices/platform/soc/soc:qcom,pmic_glink/soc:qcom,pmic_glink:qco
 genfscon sysfs /class/mz_thermal/mz_thermal_log/scene u:object_r:sysfs_thermal:s0
 genfscon proc /sys/walt u:object_r:vendor_proc_walt:s0
 genfscon sysfs /devices/virtual/meizu/tp/gesture_control u:object_r:vendor_sysfs_tp_gesture:s0
+genfscon sysfs /devices/platform/soc/a94000.qcom,qup_uart/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/22800000.qcom,icnss/wakeup u:object_r:sysfs_wakeup:s0
+genfscon sysfs /devices/platform/soc/c42d000.qcom,spmi/spmi-0/0-00/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300/c42d000.qcom,spmi:qcom,pmk8350@0:pon_hlos@1300:pwr-bark/wakeup u:object_r:sysfs_wakeup:s0

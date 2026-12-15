@@ -57,9 +57,6 @@ function blob_fixup() {
         vendor/bin/hw/android.hardware.security.keymint-service-qti|vendor/lib/libqtikeymint.so|vendor/lib64/libqtikeymint.so)
             grep -q "android.hardware.security.rkp-V3-ndk.so" "${2}" || "${PATCHELF_0_17_2}" --add-needed "android.hardware.security.rkp-V3-ndk.so" "${2}"
             ;;
-        vendor/etc/media_profiles_V1_0.xml)
-            cp "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" "${2}" 2>/dev/null || true
-            ;;
         vendor/etc/qcril_database/qcrilNr.db)
             sqlite3 "${2}" "UPDATE qcril_properties_table SET def_val='0', value='0' WHERE property='persist.vendor.radio.poweron_opt';"
             ;;
@@ -79,5 +76,10 @@ function blob_fixup() {
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" false "${CLEAN_VENDOR}"
 
 extract "${MY_DIR}/proprietary-files.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+
+if [ -f "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" ]; then
+    cp "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" \
+       "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_V1_0.xml"
+fi
 
 "${MY_DIR}/setup-makefiles.sh"

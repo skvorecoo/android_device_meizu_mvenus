@@ -8,7 +8,6 @@
 #include <aidl/android/hardware/vibrator/BnVibrator.h>
 #include <android-base/file.h>
 #include <android-base/logging.h>
-#include <android-base/stringprintf.h>
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 
@@ -20,9 +19,9 @@
 #include <unistd.h>
 
 #include <algorithm>
-#include <atomic>
 #include <chrono>
 #include <cmath>
+#include <condition_variable>
 #include <cstring>
 #include <memory>
 #include <mutex>
@@ -38,6 +37,8 @@ constexpr const char* kInputDir = "/dev/input";
 constexpr const char* kHapticDevName = "fshaptic";
 constexpr const char* kActivatePath = "/sys/class/leds/vibrator/activate";
 constexpr const char* kDurationPath = "/sys/class/leds/vibrator/duration";
+
+constexpr int32_t kMaxConstantDurationMs = 65535;
 
 // Linux EV_FF / QTI-compatible magnitude thresholds expected by FourSemi FS3001
 constexpr int16_t kMinMagnitude = 0x3fff;
@@ -71,13 +72,13 @@ int openFshapticDevice(bool* supportGain) {
             continue;
         }
         std::string devPath = std::string(kInputDir) + "/" + de->d_name;
-        int fd = TEMP_FAILURE_RETRY(open(devPath.c_str(), O_RDWR));
+        int fd = TEMP_FAILURE_RETRY(open(devPath.c_str(), O_RDWR | O_CLOEXEC));
         if (fd < 0) {
             continue;
         }
 
         char name[64] = {};
-        if (TEMP_FAILURE_RETRY(ioctl(fd, EVIOCGNAME(sizeof(name)), name)) < 0) {
+        if (TEMP_FAILURE_RETRY(ioctl(fd, EVIOCGNAME(sizeof(name) - 1), name)) < 0) {
             close(fd);
             continue;
         }
@@ -114,6 +115,120 @@ int16_t amplitudeToMagnitude(float amplitude) {
     return static_cast<int16_t>(std::clamp<int>(mag, kMinMagnitude, kStrongMagnitude));
 }
 
+// Single reusable, cancelable timer worker so on()/perform() never spawn
+// detached threads and off() cancels pending completion callbacks immediately.
+class CallbackTimer {
+  public:
+    CallbackTimer() : mWorker([this] { run(); }) {}
+    ~CallbackTimer() {
+        {
+            std::lock_guard<std::mutex> lock(mLock);
+            mStopped = true;
+            mPendingCallback = nullptr;
+            mHasTask = false;
+        }
+        mCv.notify_one();
+        if (mWorker.joinable()) {
+            mWorker.join();
+        }
+    }
+
+    void schedule(std::chrono::steady_clock::time_point deadline,
+                  std::shared_ptr<IVibratorCallback> callback) {
+        {
+            std::lock_guard<std::mutex> lock(mLock);
+            mDeadline = deadline;
+            mPendingCallback = std::move(callback);
+            mHasTask = (mPendingCallback != nullptr);
+            ++mGeneration;
+        }
+        mCv.notify_one();
+    }
+
+    void cancel() {
+        {
+            std::lock_guard<std::mutex> lock(mLock);
+            mPendingCallback = nullptr;
+            mHasTask = false;
+            ++mGeneration;
+        }
+        mCv.notify_one();
+    }
+
+  private:
+    void run() {
+        std::unique_lock<std::mutex> lock(mLock);
+        while (true) {
+            if (!mHasTask) {
+                mCv.wait(lock, [this] { return mStopped || mHasTask; });
+            } else {
+                const uint64_t gen = mGeneration;
+                const auto deadline = mDeadline;
+                mCv.wait_until(lock, deadline, [this, gen, deadline] {
+                    return mStopped || mGeneration != gen ||
+                           std::chrono::steady_clock::now() >= deadline;
+                });
+                if (mStopped) {
+                    return;
+                }
+                if (mGeneration != gen || !mHasTask) {
+                    continue;
+                }
+                if (std::chrono::steady_clock::now() >= deadline) {
+                    auto cb = std::move(mPendingCallback);
+                    mPendingCallback = nullptr;
+                    mHasTask = false;
+                    lock.unlock();
+                    if (cb) {
+                        cb->onComplete();
+                    }
+                    lock.lock();
+                }
+            }
+            if (mStopped) {
+                return;
+            }
+        }
+    }
+
+    std::mutex mLock;
+    std::condition_variable mCv;
+    std::shared_ptr<IVibratorCallback> mPendingCallback;
+    std::chrono::steady_clock::time_point mDeadline{};
+    uint64_t mGeneration = 0;
+    bool mHasTask = false;
+    bool mStopped = false;
+    std::thread mWorker;
+};
+
+bool mapEffect(Effect effect, int32_t* durationMs) {
+    switch (effect) {
+        case Effect::TEXTURE_TICK:
+            *durationMs = 10;
+            return true;
+        case Effect::TICK:
+            *durationMs = 14;
+            return true;
+        case Effect::POP:
+            *durationMs = 18;
+            return true;
+        case Effect::CLICK:
+            *durationMs = 22;
+            return true;
+        case Effect::THUD:
+            *durationMs = 28;
+            return true;
+        case Effect::HEAVY_CLICK:
+            *durationMs = 35;
+            return true;
+        case Effect::DOUBLE_CLICK:
+            *durationMs = 50;
+            return true;
+        default:
+            return false;
+    }
+}
+
 class Vibrator : public BnVibrator {
   public:
     Vibrator() {
@@ -124,6 +239,7 @@ class Vibrator : public BnVibrator {
     }
 
     ~Vibrator() override {
+        mTimer.cancel();
         if (mFd >= 0) {
             if (mCurrEffectId >= 0) {
                 TEMP_FAILURE_RETRY(ioctl(mFd, EVIOCRMFF, mCurrEffectId));
@@ -142,7 +258,7 @@ class Vibrator : public BnVibrator {
     }
 
     ndk::ScopedAStatus off() override {
-        mGeneration.fetch_add(1);
+        mTimer.cancel();
         std::lock_guard<std::mutex> lock(mLock);
         if (mFd >= 0) {
             stopLocked();
@@ -158,15 +274,18 @@ class Vibrator : public BnVibrator {
             return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
         }
 
-        const uint64_t gen = mGeneration.fetch_add(1) + 1;
+        const int32_t effectiveMs = std::min(timeoutMs, kMaxConstantDurationMs);
         {
             std::lock_guard<std::mutex> lock(mLock);
             if (mFd >= 0) {
-                if (!playConstantLocked(timeoutMs, mCurrMagnitude)) {
+                if (mSupportGain) {
+                    setGainLocked(mUserMagnitude);
+                }
+                if (!playConstantLocked(effectiveMs, mUserMagnitude)) {
                     return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
                 }
             } else {
-                if (!writeSysfs(kDurationPath, std::to_string(timeoutMs)) ||
+                if (!writeSysfs(kDurationPath, std::to_string(effectiveMs)) ||
                     !writeSysfs(kActivatePath, "1")) {
                     return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
                 }
@@ -174,12 +293,11 @@ class Vibrator : public BnVibrator {
         }
 
         if (callback != nullptr) {
-            std::thread([this, timeoutMs, gen, callback]() {
-                std::this_thread::sleep_for(std::chrono::milliseconds(timeoutMs));
-                if (mGeneration.load() == gen) {
-                    callback->onComplete();
-                }
-            }).detach();
+            mTimer.schedule(
+                    std::chrono::steady_clock::now() + std::chrono::milliseconds(effectiveMs),
+                    callback);
+        } else {
+            mTimer.cancel();
         }
         return ndk::ScopedAStatus::ok();
     }
@@ -188,30 +306,8 @@ class Vibrator : public BnVibrator {
                                const std::shared_ptr<IVibratorCallback>& callback,
                                int32_t* _aidl_return) override {
         int32_t durationMs = 0;
-        switch (effect) {
-            case Effect::TEXTURE_TICK:
-                durationMs = 10;
-                break;
-            case Effect::TICK:
-                durationMs = 14;
-                break;
-            case Effect::POP:
-                durationMs = 18;
-                break;
-            case Effect::CLICK:
-                durationMs = 22;
-                break;
-            case Effect::THUD:
-                durationMs = 28;
-                break;
-            case Effect::HEAVY_CLICK:
-                durationMs = 35;
-                break;
-            case Effect::DOUBLE_CLICK:
-                durationMs = 50;
-                break;
-            default:
-                return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
+        if (!mapEffect(effect, &durationMs)) {
+            return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
         }
 
         int16_t mag = kStrongMagnitude;
@@ -229,11 +325,12 @@ class Vibrator : public BnVibrator {
                 return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
         }
 
-        const uint64_t gen = mGeneration.fetch_add(1) + 1;
         {
             std::lock_guard<std::mutex> lock(mLock);
             if (mFd >= 0) {
-                setGainLocked(mag);
+                if (mSupportGain) {
+                    setGainLocked(mag);
+                }
                 if (!playConstantLocked(durationMs, mag)) {
                     return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
                 }
@@ -246,12 +343,11 @@ class Vibrator : public BnVibrator {
         }
 
         if (callback != nullptr) {
-            std::thread([this, durationMs, gen, callback]() {
-                std::this_thread::sleep_for(std::chrono::milliseconds(durationMs));
-                if (mGeneration.load() == gen) {
-                    callback->onComplete();
-                }
-            }).detach();
+            mTimer.schedule(
+                    std::chrono::steady_clock::now() + std::chrono::milliseconds(durationMs),
+                    callback);
+        } else {
+            mTimer.cancel();
         }
 
         *_aidl_return = durationMs;
@@ -280,6 +376,7 @@ class Vibrator : public BnVibrator {
         if (!setGainLocked(mag)) {
             return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
         }
+        mUserMagnitude = mag;
         return ndk::ScopedAStatus::ok();
     }
 
@@ -372,7 +469,6 @@ class Vibrator : public BnVibrator {
             PLOG(ERROR) << "Failed to write FF_GAIN=" << magnitude;
             return false;
         }
-        mCurrMagnitude = magnitude;
         return true;
     }
 
@@ -395,11 +491,11 @@ class Vibrator : public BnVibrator {
         effect.type = FF_CONSTANT;
         effect.id = -1;
         effect.u.constant.level = magnitude;
-        effect.replay.length = static_cast<uint16_t>(std::min<int32_t>(timeoutMs, 65535));
+        effect.replay.length = static_cast<uint16_t>(std::min(timeoutMs, kMaxConstantDurationMs));
         effect.replay.delay = 0;
 
         if (TEMP_FAILURE_RETRY(ioctl(mFd, EVIOCSFF, &effect)) < 0) {
-            PLOG(ERROR) << "ioctl EVIOCSFF failed";
+            PLOG(ERROR) << "ioctl EVIOCSFF (FF_CONSTANT) failed";
             return false;
         }
         mCurrEffectId = effect.id;
@@ -421,8 +517,8 @@ class Vibrator : public BnVibrator {
     int mFd = -1;
     bool mSupportGain = false;
     int16_t mCurrEffectId = -1;
-    int16_t mCurrMagnitude = kStrongMagnitude;
-    std::atomic<uint64_t> mGeneration{0};
+    int16_t mUserMagnitude = kStrongMagnitude;
+    CallbackTimer mTimer;
 };
 
 }  // namespace
