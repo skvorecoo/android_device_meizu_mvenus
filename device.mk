@@ -396,7 +396,7 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.wifi.supplicant@2.1.vendor \
     vendor.qti.hardware.wifi.supplicant@2.2.vendor \
     vibrator.default \
-    libfingerprint_lhbm_shim \
+    android.hardware.biometrics.fingerprint-service.mvenus \
     FrameworkResOverlay \
     TelephonyOverlay \
     CarrierConfigOverlay \

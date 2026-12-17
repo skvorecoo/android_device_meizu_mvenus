@@ -1,0 +1,4 @@
+service vendor.fingerprint.mvenus /vendor/bin/hw/android.hardware.biometrics.fingerprint-service.mvenus
+    class hal
+    user system
+    group system input uhid

@@ -57,7 +57,6 @@ vendor/bin/hal_proxy_daemon
 vendor/bin/hdcp1prov
 vendor/bin/hdcp2p2prov
 vendor/bin/hw/android.hardware.audio.service_64
-vendor/bin/hw/android.hardware.biometrics.fingerprint-service.gf
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti
 vendor/bin/hw/android.hardware.drm@1.4-service.clearkey
 vendor/bin/hw/android.hardware.drm@1.4-service.widevine
@@ -389,7 +388,6 @@ vendor/etc/init/com.qualcomm.qti.wifidisplayhal@1.0-service.rc
 vendor/etc/init/dataadpl.rc
 vendor/etc/init/dataqti.rc
 vendor/etc/init/dpmQmiMgr.rc
-vendor/etc/init/fingerprint-default.rc
 vendor/etc/init/hw/init.qcom.factory.rc
 vendor/etc/init/hw/init.qcom.rc
 vendor/etc/init/hw/init.qti.kernel.rc
@@ -767,7 +765,6 @@ vendor/etc/vintf/manifest/android.hardware.thermal@2.0-service.qti.xml
 vendor/etc/vintf/manifest/c2_manifest_vendor.xml
 vendor/etc/vintf/manifest/c2_manifest_vendor_audio.xml
 vendor/etc/vintf/manifest/dataconnection-saidl.xml
-vendor/etc/vintf/manifest/fingerprint-default.xml
 vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.4-service.clearkey.xml
 vendor/etc/vintf/manifest/manifest_android.hardware.drm@1.4-service.widevine.xml
 vendor/etc/vintf/manifest/manifest_non_qmaa.xml
@@ -1882,7 +1879,6 @@ vendor/lib/vndk/libstagefright_omx.so
 vendor/lib64/android.automotive.watchdog-V2-ndk_platform.so
 vendor/lib64/android.hardware.biometrics.common-V1-ndk_platform.so
 vendor/lib64/android.hardware.biometrics.face-V1-ndk_platform.so
-vendor/lib64/android.hardware.biometrics.fingerprint-V1-ndk_platform.so
 vendor/lib64/android.hardware.power-V1-ndk_platform.so
 vendor/lib64/btaudio_offload_if.so
 vendor/lib64/camera/com.qti.eeprom.gt24p128c2csli_imx766.so

@@ -57,9 +57,6 @@ function blob_fixup() {
         vendor/bin/hw/android.hardware.security.keymint-service-qti|vendor/lib/libqtikeymint.so|vendor/lib64/libqtikeymint.so)
             grep -q "android.hardware.security.rkp-V3-ndk.so" "${2}" || "${PATCHELF_0_17_2}" --add-needed "android.hardware.security.rkp-V3-ndk.so" "${2}"
             ;;
-        vendor/bin/hw/android.hardware.biometrics.fingerprint-service.gf|vendor/lib64/hw/gf_fingerprint.default.so)
-            grep -q "libfingerprint_lhbm_shim.so" "${2}" || "${PATCHELF_0_17_2}" --add-needed "libfingerprint_lhbm_shim.so" "${2}"
-            ;;
         vendor/etc/media_profiles_V1_0.xml)
             cp "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" "${2}" 2>/dev/null || true
             ;;
@@ -71,6 +68,9 @@ function blob_fixup() {
             ;;
         vendor/etc/vintf/manifest/c2_manifest_vendor.xml)
             sed -ni '/dolby/!p' "${2}"
+            ;;
+        vendor/etc/init/hw/init.target.rc)
+            sed -i '/^#goodix fingerprint$/,+4d' "${2}"
             ;;
     esac
 }

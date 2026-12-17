@@ -1,0 +1,737 @@
+// SPDX-License-Identifier: Apache-2.0
+#define LOG_TAG "mvenus-goodix"
+
+#include "Session.h"
+
+#include <aidl/android/hardware/biometrics/common/BnCancellationSignal.h>
+#include <aidl/android/hardware/biometrics/fingerprint/AcquiredInfo.h>
+#include <aidl/android/hardware/biometrics/fingerprint/Error.h>
+#include <android-base/file.h>
+#include <endian.h>
+#include <log/log.h>
+
+#include <algorithm>
+#include <array>
+#include <condition_variable>
+#include <cstring>
+#include <deque>
+#include <functional>
+#include <thread>
+
+namespace mvenus {
+using fingerprint::AcquiredInfo;
+using fingerprint::Error;
+using fingerprint::ISessionCallback;
+using fingerprint::PointerContext;
+using namespace std::chrono_literals;
+
+struct GoodixEvent {
+    GoodixMessage type;
+    int32_t value = 0;
+    int32_t remaining = 0;
+    uint64_t number = 0;
+    std::array<int32_t, kMaxEnrollments> ids{};
+    hw_auth_token_t token{};
+};
+
+namespace {
+constexpr char kLhbm[] = "/sys/class/meizu/lcm/display/Lhbm";
+constexpr char kLhbmState[] = "/sys/class/meizu/lcm/display/Lhbm_state";
+constexpr auto kAodEarlyUpGuard = 500ms;
+constexpr auto kAodSafetyTimeout = 600ms;
+constexpr int32_t kVendorBase = 1000;
+constexpr int32_t kCaptureStarted = 1002;
+
+// Goodix calls notify synchronously from several device methods, and also from
+// its worker. Copy the payload before returning and never call Binder on that
+// stack or hold the queue lock while delivering a callback.
+class CallbackQueue {
+  public:
+    CallbackQueue() : mWorker([this] { run(); }) {}
+    ~CallbackQueue() {
+        {
+            std::lock_guard lock(mLock);
+            mStopped = true;
+        }
+        mReady.notify_one();
+        mWorker.join();
+    }
+
+    void post(std::function<void()> callback) {
+        {
+            std::lock_guard lock(mLock);
+            mCallbacks.push_back(std::move(callback));
+        }
+        mReady.notify_one();
+    }
+
+  private:
+    void run() {
+        std::unique_lock lock(mLock);
+        while (true) {
+            mReady.wait(lock, [this] { return mStopped || !mCallbacks.empty(); });
+            if (mStopped) return;
+            auto callback = std::move(mCallbacks.front());
+            mCallbacks.pop_front();
+            lock.unlock();
+            callback();
+            lock.lock();
+        }
+    }
+
+    std::mutex mLock;
+    std::condition_variable mReady;
+    std::deque<std::function<void()>> mCallbacks;
+    bool mStopped = false;
+    std::thread mWorker;
+};
+
+CallbackQueue& callbacks() {
+    static CallbackQueue queue;
+    return queue;
+}
+
+// Single reusable timer thread for delayed AOD LHBM release so early pointer-ups
+// never spawn detached threads.
+class LhbmTimer {
+  public:
+    LhbmTimer() : mWorker([this] { run(); }) {}
+    ~LhbmTimer() {
+        {
+            std::lock_guard lock(mLock);
+            mStopped = true;
+        }
+        mCv.notify_one();
+        mWorker.join();
+    }
+
+    void schedule(std::function<void()> task, std::chrono::steady_clock::time_point deadline) {
+        {
+            std::lock_guard lock(mLock);
+            mPendingTask = std::move(task);
+            mDeadline = deadline;
+            mHasTask = true;
+        }
+        mCv.notify_one();
+    }
+
+  private:
+    void run() {
+        std::unique_lock lock(mLock);
+        while (true) {
+            if (!mHasTask) {
+                mCv.wait(lock, [this] { return mStopped || mHasTask; });
+            } else {
+                mCv.wait_until(lock, mDeadline, [this] {
+                    return mStopped || std::chrono::steady_clock::now() >= mDeadline;
+                });
+            }
+            if (mStopped) return;
+            if (mHasTask && std::chrono::steady_clock::now() >= mDeadline) {
+                auto task = std::move(mPendingTask);
+                mHasTask = false;
+                lock.unlock();
+                task();
+                lock.lock();
+            }
+        }
+    }
+
+    std::mutex mLock;
+    std::condition_variable mCv;
+    std::function<void()> mPendingTask;
+    std::chrono::steady_clock::time_point mDeadline{};
+    bool mHasTask = false;
+    bool mStopped = false;
+    std::thread mWorker;
+};
+
+LhbmTimer& lhbmTimer() {
+    static LhbmTimer timer;
+    return timer;
+}
+
+std::mutex gTargetLock;
+std::weak_ptr<Session> gNotifyTarget;
+
+class Cancellation final : public aidl::android::hardware::biometrics::common::BnCancellationSignal {
+  public:
+    Cancellation(std::weak_ptr<Session> session, uint64_t number)
+        : mSession(std::move(session)), mOperation(number) {}
+
+    ScopedAStatus cancel() override {
+        auto session = mSession.lock();
+        return session ? session->cancel(mOperation) : ScopedAStatus::ok();
+    }
+
+  private:
+    std::weak_ptr<Session> mSession;
+    uint64_t mOperation;
+};
+
+template <typename T>
+T readValue(const void* data, size_t offset) {
+    T value;
+    memcpy(&value, static_cast<const uint8_t*>(data) + offset, sizeof(value));
+    return value;
+}
+
+ScopedAStatus illegalState() {
+    return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_STATE);
+}
+
+HardwareAuthToken toAidlToken(const hw_auth_token_t& token) {
+    HardwareAuthToken out;
+    out.challenge = static_cast<int64_t>(token.challenge);
+    out.userId = static_cast<int64_t>(token.user_id);
+    out.authenticatorId = static_cast<int64_t>(token.authenticator_id);
+    out.authenticatorType =
+            static_cast<decltype(out.authenticatorType)>(be32toh(token.authenticator_type));
+    out.timestamp.milliSeconds = static_cast<int64_t>(be64toh(token.timestamp));
+    out.mac.assign(std::begin(token.hmac), std::end(token.hmac));
+    return out;
+}
+
+hw_auth_token_t toGoodixToken(const HardwareAuthToken& token) {
+    hw_auth_token_t out{};
+    out.version = HW_AUTH_TOKEN_VERSION;
+    out.challenge = static_cast<uint64_t>(token.challenge);
+    out.user_id = static_cast<uint64_t>(token.userId);
+    out.authenticator_id = static_cast<uint64_t>(token.authenticatorId);
+    out.authenticator_type = htobe32(static_cast<uint32_t>(token.authenticatorType));
+    out.timestamp = htobe64(static_cast<uint64_t>(token.timestamp.milliSeconds));
+    memcpy(out.hmac, token.mac.data(), sizeof(out.hmac));
+    return out;
+}
+
+bool validAuthResult(const hw_auth_token_t& token, uint64_t operationId) {
+    return token.version == HW_AUTH_TOKEN_VERSION && token.challenge == operationId &&
+           be32toh(token.authenticator_type) == HW_AUTH_FINGERPRINT &&
+           std::any_of(std::begin(token.hmac), std::end(token.hmac),
+                       [](uint8_t byte) { return byte != 0; });
+}
+}  // namespace
+
+Session::Session(GoodixDevice* device, std::shared_ptr<ISessionCallback> callback)
+    : mDevice(device), mCallback(std::move(callback)) {}
+
+Session::~Session() {
+    if (mDevice && (mOperation == Operation::Enroll || mOperation == Operation::Authenticate)) {
+        mDevice->cancel(mDevice);
+    }
+    setLhbm(false);
+}
+
+binder_status_t Session::linkClientDeath() {
+    auto binder = mCallback->asBinder();
+    if (!AIBinder_isRemote(binder.get())) return STATUS_OK;
+    mDeathRecipient.set(AIBinder_DeathRecipient_new([](void* cookie) {
+        auto weak = *static_cast<std::weak_ptr<Session>*>(cookie);
+        callbacks().post([weak] {
+            if (auto session = weak.lock()) session->clientDied();
+        });
+    }));
+    AIBinder_DeathRecipient_setOnUnlinked(mDeathRecipient.get(), [](void* cookie) {
+        delete static_cast<std::weak_ptr<Session>*>(cookie);
+    });
+    return AIBinder_linkToDeath(binder.get(), mDeathRecipient.get(),
+                                new std::weak_ptr<Session>(ref<Session>()));
+}
+
+void Session::clientDied() {
+    std::lock_guard lock(mLock);
+    mClientDead = true;
+    if (mOperation == Operation::Idle) {
+        finish();
+    } else if (mOperation == Operation::Enroll || mOperation == Operation::Authenticate) {
+        if (const int result = cancelCapture(); result != 0) {
+            ALOGE("Cancel after client death failed: %d", result);
+        }
+    }
+}
+
+void Session::setNotifyTarget(const std::shared_ptr<Session>& session) {
+    std::lock_guard lock(gTargetLock);
+    gNotifyTarget = session;
+}
+
+void Session::clearNotifyTargetIf(const Session* expected) {
+    std::lock_guard lock(gTargetLock);
+    if (auto current = gNotifyTarget.lock(); current.get() == expected) {
+        gNotifyTarget.reset();
+    }
+}
+
+void Session::notify(const void* message, void*) {
+    if (!message) return;
+    GoodixEvent event{readValue<GoodixMessage>(message, 0)};
+    switch (event.type) {
+        case GoodixMessage::Error:
+        case GoodixMessage::Acquired:
+        case GoodixMessage::Lockout:
+            event.value = readValue<int32_t>(message, 8);
+            break;
+        case GoodixMessage::Enrolling:
+            event.value = readValue<int32_t>(message, 8);
+            event.remaining = readValue<int32_t>(message, 12);
+            break;
+        case GoodixMessage::Authenticated:
+            event.value = readValue<int32_t>(message, 8);
+            if (event.value != 0) event.token = readValue<hw_auth_token_t>(message, 12);
+            break;
+        case GoodixMessage::Enumerated:
+        case GoodixMessage::Removed:
+            event.ids = readValue<decltype(event.ids)>(message, 8);
+            break;
+        case GoodixMessage::ChallengeGenerated:
+        case GoodixMessage::ChallengeRevoked:
+        case GoodixMessage::AuthenticatorIdInvalidated:
+            event.number = readValue<uint64_t>(message, 8);
+            break;
+        case GoodixMessage::AuthenticatorId:
+            // This method also returns the ID directly.
+            return;
+        default:
+            return;
+    }
+    std::lock_guard lock(gTargetLock);
+    auto session = gNotifyTarget.lock();
+    if (!session) return;
+    const uint64_t number = session->mOperationNumber.load();
+    callbacks().post([target = gNotifyTarget, event, number] {
+        if (auto session = target.lock()) session->handleEvent(event, number);
+    });
+}
+
+bool Session::canStart() const {
+    return mDevice && !mClosed && !mClientDead && mOperation == Operation::Idle;
+}
+
+void Session::start(Operation operation) {
+    ++mOperationNumber;
+    mOperation = operation;
+}
+
+void Session::finish() {
+    setLhbm(false);
+    mOperation = Operation::Idle;
+    if (mClientDead) mClosed = true;
+}
+
+void Session::reportStartError(int result) {
+    if (result == 0) return;
+    ALOGE("Goodix operation failed to start: %d", result);
+    finish();
+    callbacks().post([callback = mCallback] { callback->onError(Error::UNABLE_TO_PROCESS, 0); });
+}
+
+void Session::makeCancellation(std::shared_ptr<ICancellationSignal>* out) {
+    *out = ndk::SharedRefBase::make<Cancellation>(ref<Session>(), mOperationNumber.load());
+}
+
+ScopedAStatus Session::generateChallenge() {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    start(Operation::Generate);
+    reportStartError(mDevice->generateChallenge(mDevice));
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::revokeChallenge(int64_t challenge) {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    start(Operation::Revoke);
+    // The wrapper sends message 8 even if the challenge no longer exists.
+    mDevice->revokeChallenge(mDevice, static_cast<uint64_t>(challenge));
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::enroll(const HardwareAuthToken& token,
+                              std::shared_ptr<ICancellationSignal>* cancellation) {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    start(Operation::Enroll);
+    makeCancellation(cancellation);
+    if (token.mac.size() != sizeof(hw_auth_token_t::hmac)) {
+        reportStartError(-EINVAL);
+        return ScopedAStatus::ok();
+    }
+    const auto legacyToken = toGoodixToken(token);
+    reportStartError(mDevice->enroll(mDevice, &legacyToken));
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::enrollWithContext(const HardwareAuthToken& token,
+                                         const common::OperationContext&,
+                                         std::shared_ptr<ICancellationSignal>* cancellation) {
+    return enroll(token, cancellation);
+}
+
+ScopedAStatus Session::authenticate(int64_t operationId,
+                                    std::shared_ptr<ICancellationSignal>* cancellation) {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    start(Operation::Authenticate);
+    makeCancellation(cancellation);
+    mAuthOperationId = static_cast<uint64_t>(operationId);
+    reportStartError(mDevice->authenticate(mDevice, mAuthOperationId));
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::authenticateWithContext(
+        int64_t operationId, const common::OperationContext&,
+        std::shared_ptr<ICancellationSignal>* cancellation) {
+    return authenticate(operationId, cancellation);
+}
+
+ScopedAStatus Session::detectInteraction(std::shared_ptr<ICancellationSignal>* cancellation) {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    makeCancellation(cancellation);
+    callbacks().post([callback = mCallback] { callback->onError(Error::UNABLE_TO_PROCESS, 0); });
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::detectInteractionWithContext(
+        const common::OperationContext&, std::shared_ptr<ICancellationSignal>* cancellation) {
+    return detectInteraction(cancellation);
+}
+
+ScopedAStatus Session::enumerateEnrollments() {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    start(Operation::Enumerate);
+    reportStartError(mDevice->enumerate(mDevice));
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::removeEnrollments(const std::vector<int32_t>& ids) {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    if (ids.size() > kMaxEnrollments ||
+        std::find(ids.begin(), ids.end(), 0) != ids.end()) {
+        return ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+    }
+    start(Operation::Remove);
+    // The returned status can describe only the last ID. The callback lists
+    // exactly the IDs the HAL removed, including partial successes.
+    mDevice->remove(mDevice, ids.data(), static_cast<uint32_t>(ids.size()));
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::getAuthenticatorId() {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    const int64_t id = static_cast<int64_t>(mDevice->getAuthenticatorId(mDevice));
+    callbacks().post([callback = mCallback, id] { callback->onAuthenticatorIdRetrieved(id); });
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::invalidateAuthenticatorId() {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    start(Operation::Invalidate);
+    mDevice->invalidateAuthenticatorId(mDevice);
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::resetLockout(const HardwareAuthToken& token) {
+    std::lock_guard lock(mLock);
+    if (!canStart()) return illegalState();
+    const int result = token.mac.size() == sizeof(hw_auth_token_t::hmac)
+            ? resetGoodixLockout(mDevice, toGoodixToken(token)) : -EINVAL;
+    callbacks().post([callback = mCallback, result] {
+        if (result == 0) {
+            callback->onLockoutCleared();
+        } else {
+            callback->onError(Error::UNABLE_TO_PROCESS, 0);
+        }
+    });
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::cancel(uint64_t operation) {
+    std::lock_guard lock(mLock);
+    if (mClosed || operation != mOperationNumber ||
+        (mOperation != Operation::Enroll && mOperation != Operation::Authenticate)) {
+        return ScopedAStatus::ok();
+    }
+    const int result = cancelCapture();
+    if (result != 0) return ScopedAStatus::fromServiceSpecificError(result);
+    return ScopedAStatus::ok();
+}
+
+int Session::cancelCapture() {
+    setLhbm(false);
+    const int result = mDevice->cancel(mDevice);
+    if (result == 0) mOperation = Operation::Canceling;
+    return result;
+}
+
+ScopedAStatus Session::close() {
+    std::lock_guard lock(mLock);
+    if (mClosed) return ScopedAStatus::ok();
+    if (mOperation == Operation::Enroll || mOperation == Operation::Authenticate) {
+        cancelCapture();
+    }
+    setLhbm(false);
+    mOperation = Operation::Idle;
+    mClosed = true;
+    clearNotifyTargetIf(this);
+    callbacks().post([callback = mCallback] { callback->onSessionClosed(); });
+    return ScopedAStatus::ok();
+}
+
+void Session::forceClose() {
+    std::lock_guard lock(mLock);
+    if (mClosed) return;
+    if (mOperation == Operation::Enroll || mOperation == Operation::Authenticate) {
+        cancelCapture();
+    }
+    setLhbm(false);
+    mOperation = Operation::Idle;
+    mClosed = true;
+    clearNotifyTargetIf(this);
+}
+
+bool Session::closed() const {
+    std::lock_guard lock(mLock);
+    return mClosed;
+}
+
+bool Session::clientDead() const {
+    std::lock_guard lock(mLock);
+    return mClientDead;
+}
+
+void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
+    std::unique_lock lock(mLock);
+    if (mClosed) return;
+    const bool lockoutExpired = event.type == GoodixMessage::Lockout && event.value == 0;
+    if (!lockoutExpired && operationNumber != mOperationNumber) return;
+    switch (event.type) {
+        case GoodixMessage::Error: {
+            if (mOperation == Operation::Idle) return;
+            const auto code = event.value;
+            if (code == static_cast<int32_t>(Error::CANCELED) &&
+                mOperation != Operation::Canceling &&
+                mOperation != Operation::Enroll && mOperation != Operation::Authenticate) return;
+            const Error error = code >= kVendorBase ? Error::VENDOR :
+                    code >= 0 && code <= static_cast<int32_t>(Error::BAD_CALIBRATION)
+                    ? static_cast<Error>(code) : Error::UNKNOWN;
+            finish();
+            lock.unlock();
+            mCallback->onError(error, code >= kVendorBase ? code - kVendorBase : 0);
+            return;
+        }
+        case GoodixMessage::Acquired: {
+            if (mOperation != Operation::Enroll && mOperation != Operation::Authenticate) return;
+            const auto code = event.value;
+            AcquiredInfo info = AcquiredInfo::UNKNOWN;
+            int32_t vendorCode = 0;
+            if (code == kCaptureStarted) {
+                info = AcquiredInfo::START;
+            } else if (code >= kVendorBase) {
+                info = AcquiredInfo::VENDOR;
+                vendorCode = code - kVendorBase;
+            } else if (code >= 0 && code <= static_cast<int32_t>(AcquiredInfo::RETRYING_CAPTURE)) {
+                info = static_cast<AcquiredInfo>(code);
+            }
+            if (info != AcquiredInfo::START && info != AcquiredInfo::VENDOR &&
+                info != AcquiredInfo::UNKNOWN && info != AcquiredInfo::RETRYING_CAPTURE) {
+                mCaptureFinished = true;
+                if (mAodReleasePending) setLhbm(false);
+            }
+            lock.unlock();
+            mCallback->onAcquired(info, vendorCode);
+            return;
+        }
+        case GoodixMessage::Enrolling:
+            if (mOperation != Operation::Enroll || event.remaining < 0) return;
+            setLhbm(false);
+            if (event.remaining == 0) finish();
+            lock.unlock();
+            if (event.value != 0 || event.remaining > 0) {
+                mCallback->onEnrollmentProgress(event.value, event.remaining);
+            } else {
+                mCallback->onError(Error::UNABLE_TO_PROCESS, 0);
+            }
+            return;
+        case GoodixMessage::Authenticated: {
+            if (mOperation != Operation::Authenticate) return;
+            setLhbm(false);
+            if (event.value == 0) {
+                lock.unlock();
+                mCallback->onAuthenticationFailed();
+                return;
+            }
+            const bool valid = validAuthResult(event.token, mAuthOperationId);
+            finish();
+            lock.unlock();
+            if (valid) {
+                mCallback->onAuthenticationSucceeded(event.value, toAidlToken(event.token));
+            } else {
+                mCallback->onError(Error::UNABLE_TO_PROCESS, 0);
+            }
+            return;
+        }
+        case GoodixMessage::ChallengeGenerated:
+            if (mOperation != Operation::Generate) return;
+            finish();
+            lock.unlock();
+            if (event.number != 0) {
+                mCallback->onChallengeGenerated(static_cast<int64_t>(event.number));
+            } else {
+                mCallback->onError(Error::UNABLE_TO_PROCESS, 0);
+            }
+            return;
+        case GoodixMessage::ChallengeRevoked:
+            if (mOperation != Operation::Revoke) return;
+            finish();
+            lock.unlock();
+            mCallback->onChallengeRevoked(static_cast<int64_t>(event.number));
+            return;
+        case GoodixMessage::AuthenticatorIdInvalidated:
+            if (mOperation != Operation::Invalidate) return;
+            finish();
+            lock.unlock();
+            mCallback->onAuthenticatorIdInvalidated(static_cast<int64_t>(event.number));
+            return;
+        case GoodixMessage::Enumerated:
+        case GoodixMessage::Removed: {
+            const bool enumerated = event.type == GoodixMessage::Enumerated;
+            if (mOperation != (enumerated ? Operation::Enumerate : Operation::Remove)) return;
+            std::vector<int32_t> ids;
+            for (int32_t id : event.ids) {
+                if (id != 0) ids.push_back(id);
+            }
+            finish();
+            lock.unlock();
+            if (enumerated) {
+                mCallback->onEnrollmentsEnumerated(ids);
+            } else {
+                mCallback->onEnrollmentsRemoved(ids);
+            }
+            return;
+        }
+        case GoodixMessage::Lockout:
+            if (event.value < -1) return;
+            if (event.value != 0) {
+                if (mOperation != Operation::Authenticate) return;
+                finish();
+            }
+            lock.unlock();
+            if (event.value == -1) {
+                mCallback->onLockoutPermanent();
+            } else if (event.value > 0) {
+                // Flyme sends seconds; the AIDL callback expects milliseconds.
+                mCallback->onLockoutTimed(std::chrono::milliseconds(
+                        std::chrono::seconds(event.value)).count());
+            } else {
+                mCallback->onLockoutCleared();
+            }
+            return;
+        case GoodixMessage::AuthenticatorId:
+            return;
+    }
+}
+
+bool Session::setLhbm(bool enable) {
+    if (mLit == enable) return true;
+    if (!android::base::WriteStringToFile(enable ? "1\n" : "0\n", kLhbm)) {
+        ALOGE("Set LHBM to %d: %s", enable, strerror(errno));
+        return false;
+    }
+    mLit = enable;
+    if (!enable) mIsAod = false;
+    mCaptureFinished = false;
+    mAodReleasePending = false;
+    ++mLhbmGeneration;
+    if (enable) mLitSince = std::chrono::steady_clock::now();
+    return true;
+}
+
+ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod) {
+    {
+        std::lock_guard lock(mLock);
+        if (mClosed) return illegalState();
+        if (mOperation != Operation::Enroll && mOperation != Operation::Authenticate) {
+            return ScopedAStatus::ok();
+        }
+        if (!setLhbm(true)) return ScopedAStatus::fromServiceSpecificError(EIO);
+        mPointerId = pointerId;
+        mIsAod = isAod;
+        mAodReleasePending = false;
+        ++mLhbmGeneration;
+    }
+    // The stock pointer and UI-ready methods are no-ops; the Goodix driver
+    // gets touches directly. Wait briefly for the panel to apply illumination.
+    for (int attempt = 0; attempt < 20; ++attempt) {
+        std::string state;
+        if (android::base::ReadFileToString(kLhbmState, &state) &&
+            state.find("11") != std::string::npos) break;
+        std::this_thread::sleep_for(5ms);
+    }
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod) {
+    std::lock_guard lock(mLock);
+    if (mClosed) return illegalState();
+    if (!mLit || pointerId != mPointerId || mAodReleasePending) return ScopedAStatus::ok();
+    const bool aod = mIsAod || isAod;
+    if (!aod || mCaptureFinished ||
+        std::chrono::steady_clock::now() >= mLitSince + kAodEarlyUpGuard) {
+        return setLhbm(false) ? ScopedAStatus::ok() : ScopedAStatus::fromServiceSpecificError(EIO);
+    }
+    mAodReleasePending = true;
+    lhbmTimer().schedule(
+            [target = std::weak_ptr<Session>(ref<Session>()), generation = mLhbmGeneration] {
+                if (auto session = target.lock()) {
+                    std::lock_guard guard(session->mLock);
+                    if (session->mLhbmGeneration == generation) session->setLhbm(false);
+                }
+            },
+            mLitSince + kAodSafetyTimeout);
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::onPointerDown(int32_t pointerId, int32_t, int32_t, float, float) {
+    return handlePointerDown(pointerId, pointerId == -1);
+}
+
+ScopedAStatus Session::onPointerDownWithContext(const PointerContext& context) {
+    return handlePointerDown(context.pointerId, context.isAod || context.pointerId == -1);
+}
+
+ScopedAStatus Session::onPointerUp(int32_t pointerId) {
+    return handlePointerUp(pointerId, pointerId == -1);
+}
+
+ScopedAStatus Session::onPointerUpWithContext(const PointerContext& context) {
+    return handlePointerUp(context.pointerId, context.isAod || context.pointerId == -1);
+}
+
+ScopedAStatus Session::onPointerCancelWithContext(const PointerContext&) {
+    std::lock_guard lock(mLock);
+    if (mClosed) return illegalState();
+    setLhbm(false);
+    return ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::onContextChanged(const common::OperationContext&) {
+    std::lock_guard lock(mLock);
+    return mClosed ? illegalState() : ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::setIgnoreDisplayTouches(bool) {
+    std::lock_guard lock(mLock);
+    return mClosed ? illegalState() : ScopedAStatus::ok();
+}
+
+ScopedAStatus Session::onUiReady() {
+    std::lock_guard lock(mLock);
+    return mClosed ? illegalState() : ScopedAStatus::ok();
+}
+
+}  // namespace mvenus

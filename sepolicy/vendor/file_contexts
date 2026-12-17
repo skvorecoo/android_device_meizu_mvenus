@@ -1,5 +1,5 @@
 # Goodix fingerprint HAL
-/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.gf u:object_r:hal_fingerprint_default_exec:s0
+/vendor/bin/hw/android\.hardware\.biometrics\.fingerprint-service\.mvenus u:object_r:hal_fingerprint_default_exec:s0
 /dev/goodix_fp u:object_r:vendor_goodix_fp_device:s0
 
 # FourSemi FS3001 vibrator HAL
