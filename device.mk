@@ -342,6 +342,7 @@ PRODUCT_PACKAGES += \
     libvisualizer \
     libvndfwk_detect_jni.qti.vendor \
     libvndfwk_detect_jni.qti_vendor \
+    CneApp.libvndfwk_detect_jni.qti_vendor_symlink \
     libvorbisidec.vendor \
     libvpx.vendor \
     libwfdaac_vendor \
