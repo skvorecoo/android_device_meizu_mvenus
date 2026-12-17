@@ -512,3 +512,5 @@ subsystem mem_buf_vm
 /sys/class/leds/vibrator   state      0664   system   system
 /sys/class/leds/vibrator   brightness 0664   system   system
 /sys/class/leds/vibrator   activate   0664   system   system
+/sys/class/leds/vibrator   effect_id  0660   system   system
+/sys/class/leds/vibrator   gain       0660   system   system

@@ -37,6 +37,8 @@ constexpr const char* kInputDir = "/dev/input";
 constexpr const char* kHapticDevName = "fshaptic";
 constexpr const char* kActivatePath = "/sys/class/leds/vibrator/activate";
 constexpr const char* kDurationPath = "/sys/class/leds/vibrator/duration";
+constexpr const char* kEffectIdPath = "/sys/class/leds/vibrator/effect_id";
+constexpr const char* kGainPath = "/sys/class/leds/vibrator/gain";
 
 constexpr int32_t kMaxConstantDurationMs = 65535;
 
@@ -45,6 +47,16 @@ constexpr int16_t kMinMagnitude = 0x3fff;
 constexpr int16_t kLightMagnitude = 0x3fff;
 constexpr int16_t kMediumMagnitude = 0x5fff;
 constexpr int16_t kStrongMagnitude = 0x7fff;
+
+// FS3001 sysfs gain levels (0x2A / 0x48 / 0x80) for hardware RAM waveforms
+constexpr int32_t kSysfsGainLight = 42;
+constexpr int32_t kSysfsGainMedium = 72;
+constexpr int32_t kSysfsGainStrong = 128;
+
+// Lighter gain tier for TICK / TEXTURE_TICK using 30200 (RAM seq 2)
+constexpr int32_t kSysfsTickGainLight = 32;
+constexpr int32_t kSysfsTickGainMedium = 54;
+constexpr int32_t kSysfsTickGainStrong = 96;
 
 static inline bool testBit(int bit, const uint8_t* array) {
     return (array[bit / 8] & (1 << (bit % 8))) != 0;
@@ -213,25 +225,41 @@ class CallbackTimer {
     std::thread mWorker;
 };
 
-bool mapEffect(Effect effect, int32_t* durationMs) {
+// Map Android predefined effects to stock Flyme FS3001 hardware RAM waveforms (mz_id).
+// With bypass_system_gain=1 (stock default), haptic.ko honours /sys/class/leds/vibrator/gain
+// specifically for mz_id 30200 (RAM seq 2, crisp click) and 30201 (RAM seq 1, heavy click).
+bool mapEffect(Effect effect, int32_t* mzEffectId, int32_t* durationMs, bool* isTick) {
+    *isTick = false;
     switch (effect) {
         case Effect::TEXTURE_TICK:
-            *durationMs = 10;
+            *mzEffectId = 30200;
+            *durationMs = 25;
+            *isTick = true;
             return true;
         case Effect::TICK:
-            *durationMs = 14;
+            *mzEffectId = 30200;
+            *durationMs = 25;
+            *isTick = true;
             return true;
         case Effect::POP:
-            *durationMs = 18;
+            *mzEffectId = 30200;
+            *durationMs = 40;
             return true;
         case Effect::CLICK:
-            *durationMs = 22;
+            *mzEffectId = 30200;
+            *durationMs = 40;
+            return true;
+        case Effect::DOUBLE_CLICK:
+            *mzEffectId = 31003;
+            *durationMs = 120;
             return true;
         case Effect::THUD:
-            *durationMs = 28;
+            *mzEffectId = 30201;
+            *durationMs = 50;
             return true;
         case Effect::HEAVY_CLICK:
-            *durationMs = 35;
+            *mzEffectId = 30201;
+            *durationMs = 50;
             return true;
         default:
             return false;
@@ -315,21 +343,27 @@ class Vibrator : public BnVibrator {
     ndk::ScopedAStatus perform(Effect effect, EffectStrength strength,
                                const std::shared_ptr<IVibratorCallback>& callback,
                                int32_t* _aidl_return) override {
+        int32_t mzEffectId = 0;
         int32_t durationMs = 0;
-        if (!mapEffect(effect, &durationMs)) {
+        bool isTick = false;
+        if (!mapEffect(effect, &mzEffectId, &durationMs, &isTick)) {
             return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
         }
 
         int16_t mag = kStrongMagnitude;
+        int32_t sysfsGain = isTick ? kSysfsTickGainStrong : kSysfsGainStrong;
         switch (strength) {
             case EffectStrength::LIGHT:
                 mag = kLightMagnitude;
+                sysfsGain = isTick ? kSysfsTickGainLight : kSysfsGainLight;
                 break;
             case EffectStrength::MEDIUM:
                 mag = kMediumMagnitude;
+                sysfsGain = isTick ? kSysfsTickGainMedium : kSysfsGainMedium;
                 break;
             case EffectStrength::STRONG:
                 mag = kStrongMagnitude;
+                sysfsGain = isTick ? kSysfsTickGainStrong : kSysfsGainStrong;
                 break;
             default:
                 return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
@@ -338,16 +372,24 @@ class Vibrator : public BnVibrator {
         {
             std::lock_guard<std::mutex> lock(mLock);
             if (mFd >= 0) {
-                if (mSupportGain) {
-                    setGainLocked(mag);
-                }
-                if (!playConstantLocked(durationMs, mag)) {
-                    return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
-                }
-            } else {
-                if (!writeSysfs(kDurationPath, std::to_string(durationMs)) ||
-                    !writeSysfs(kActivatePath, "1")) {
-                    return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
+                stopLocked();
+            }
+            bool played = writeSysfs(kGainPath, std::to_string(sysfsGain)) &&
+                          writeSysfs(kEffectIdPath, std::to_string(mzEffectId)) &&
+                          writeSysfs(kActivatePath, "1");
+            if (!played) {
+                if (mFd >= 0) {
+                    if (mSupportGain) {
+                        setGainLocked(mag);
+                    }
+                    if (!playConstantLocked(durationMs, mag)) {
+                        return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
+                    }
+                } else {
+                    if (!writeSysfs(kDurationPath, std::to_string(durationMs)) ||
+                        !writeSysfs(kActivatePath, "1")) {
+                        return ndk::ScopedAStatus::fromExceptionCode(EX_SERVICE_SPECIFIC);
+                    }
                 }
             }
         }
@@ -367,6 +409,7 @@ class Vibrator : public BnVibrator {
     ndk::ScopedAStatus getSupportedEffects(std::vector<Effect>* _aidl_return) override {
         *_aidl_return = {
                 Effect::CLICK,
+                Effect::DOUBLE_CLICK,
                 Effect::TICK,
                 Effect::THUD,
                 Effect::POP,
