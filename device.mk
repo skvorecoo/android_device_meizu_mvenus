@@ -114,12 +114,16 @@ PRODUCT_PACKAGES += \
 # Select the owners of the CAF init scripts and VINTF fragments so they
 # are included in vendorimage as well as in the target files.
 PRODUCT_PACKAGES += \
+    android.hardware.audio.service_64.rc \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
     android.hardware.thermal@2.0-service.qti-v2 \
     audio.primary.parrot \
     audioadsprpcd \
     init.qti.display_boot.rc \
+    ipacm \
+    vendor.qti.hardware.AGMIPC@1.0-service \
     vendor.qti.hardware.display.allocator-service \
+    vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.demura-service
 
 # Audio - vendor modules
