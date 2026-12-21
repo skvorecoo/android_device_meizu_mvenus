@@ -25,6 +25,10 @@
         <item>55</item>
     </integer-array>
 
+    <!-- A zero default lets the peak rate act as the default. -->
+    <integer name="config_defaultPeakRefreshRate">144</integer>
+    <integer name="config_defaultRefreshRate">0</integer>
+
     <!-- Always-On Display (AOD) -->
     <string name="config_dozeComponent">com.android.systemui/com.android.systemui.doze.DozeService</string>
     <bool name="config_dozeAlwaysOnDisplayAvailable">true</bool>
@@ -92,6 +96,7 @@
 
     <!-- Doze / AOD polish -->
     <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+    <bool name="config_dozePulsePickup">true</bool>
     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.lineageos.sensor.udfps.long_press</string>
 
     <!-- Built-in display cutout (factory Flyme 11.0.6.1G path for M431Q).
