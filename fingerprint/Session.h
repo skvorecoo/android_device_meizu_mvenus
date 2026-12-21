@@ -81,8 +81,9 @@ class Session final : public fingerprint::BnSession {
     void reportStartError(int result);
     void makeCancellation(std::shared_ptr<ICancellationSignal>* out);
     bool setLhbm(bool enable);
-    ScopedAStatus handlePointerDown(int32_t pointerId, bool isAod);
-    ScopedAStatus handlePointerUp(int32_t pointerId, bool isAod);
+    void scheduleAodRelease(std::chrono::steady_clock::time_point deadline);
+    ScopedAStatus handlePointerDown(int32_t pointerId, bool isAod, int64_t gestureStart = 0);
+    ScopedAStatus handlePointerUp(int32_t pointerId, bool isAod, int64_t gestureStart = 0);
 
     GoodixDevice* const mDevice;
     const std::shared_ptr<fingerprint::ISessionCallback> mCallback;
@@ -96,9 +97,11 @@ class Session final : public fingerprint::BnSession {
 
     bool mLit = false;
     bool mIsAod = false;
-    bool mCaptureFinished = false;
+    enum class Capture { Waiting, Started, Finished };
+    Capture mCapture = Capture::Waiting;
     bool mAodReleasePending = false;
     int32_t mPointerId = 0;
+    int64_t mGestureStart = 0;
     uint64_t mLhbmGeneration = 0;
     std::chrono::steady_clock::time_point mLitSince;
 };

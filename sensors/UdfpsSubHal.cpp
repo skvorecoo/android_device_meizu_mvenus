@@ -48,7 +48,7 @@ using ::android::hardware::sensors::V2_1::implementation::ISensorsSubHal;
 constexpr int32_t kUdfpsSensorHandle = 1;
 constexpr const char* kTouchDeviceName = "main_touch";
 constexpr const char* kGestureControlPath = "/sys/devices/virtual/meizu/tp/gesture_control";
-constexpr uint16_t kKeyFodDown = 626;  // 0x272 KEY_SINGLE_RANGE_RADAR from goodix_core_gt9916
+constexpr uint16_t kKeyFodDown = 0x272;  // Vendor FOD key from goodix_core_gt9916
 constexpr uint32_t kGestureMasterBit = 0x80000000u;
 constexpr uint32_t kGestureFodBit = 0x01000000u;
 constexpr float kDisplayWidth = 1264.0f;
@@ -313,6 +313,39 @@ class UdfpsSubHal : public ISensorsSubHal {
         }
     }
 
+    static int readSlot0Axis(int fd, int axis) {
+        int32_t req[2] = {axis, 0};
+        return ioctl(fd, EVIOCGMTSLOTS(sizeof(req)), req) == 0 ? req[1] : -1;
+    }
+
+    static bool syncTouchState(int fd, float scaleX, float scaleY, int* mtSlot, float* touchX,
+                               float* touchY) {
+        struct input_absinfo slotInfo = {};
+        *mtSlot = (ioctl(fd, EVIOCGABS(ABS_MT_SLOT), &slotInfo) == 0) ? slotInfo.value : 0;
+
+        int rawX = readSlot0Axis(fd, ABS_MT_POSITION_X);
+        if (rawX >= 0) {
+            float px = static_cast<float>(rawX) * scaleX;
+            if (std::fabs(px - kUdfpsCenterX) <= kUdfpsMaxOffset) {
+                *touchX = px;
+            }
+        }
+        int rawY = readSlot0Axis(fd, ABS_MT_POSITION_Y);
+        if (rawY >= 0) {
+            float py = static_cast<float>(rawY) * scaleY;
+            if (std::fabs(py - kUdfpsCenterY) <= kUdfpsMaxOffset) {
+                *touchY = py;
+            }
+        }
+
+        uint8_t keys[(KEY_CNT + 7) / 8] = {};
+        if (ioctl(fd, EVIOCGKEY(sizeof(keys)), keys) < 0) {
+            ALOGW("Cannot read FOD key state: %s", strerror(errno));
+            return false;
+        }
+        return (keys[kKeyFodDown / 8] & (1u << (kKeyFodDown % 8))) != 0;
+    }
+
     void readerLoop() {
         int inputFd = -1;
         std::string cachedTouchPath;
@@ -320,15 +353,22 @@ class UdfpsSubHal : public ISensorsSubHal {
         float scaleY = 1.0f;
         float touchX = kUdfpsCenterX;
         float touchY = kUdfpsCenterY;
+        int mtSlot = 0;
+        bool syncDropped = false;
+        bool reportedDown = false;
 
         while (!mStopThread.load()) {
-            if (!mEnabled.load()) {
+            // Observe UP before closing so rearming the one-shot sensor
+            // during the same hold cannot generate a second trigger.
+            if (!mEnabled.load() && !reportedDown) {
                 if (inputFd >= 0) {
                     close(inputFd);
                     inputFd = -1;
                 }
                 touchX = kUdfpsCenterX;
                 touchY = kUdfpsCenterY;
+                mtSlot = 0;
+                syncDropped = false;
 
                 struct pollfd wakePfd = {mWakeFd, POLLIN, 0};
                 int ret = poll(&wakePfd, 1, -1);
@@ -361,6 +401,15 @@ class UdfpsSubHal : public ISensorsSubHal {
                                  : 1.0f;
                 touchX = kUdfpsCenterX;
                 touchY = kUdfpsCenterY;
+                syncDropped = false;
+                // Doze can arm us after Goodix has already sent DOWN. evdev
+                // won't replay it on open. Sample once, not on every poll.
+                if (syncTouchState(inputFd, scaleX, scaleY, &mtSlot, &touchX, &touchY) &&
+                    mEnabled.exchange(false)) {
+                    reportedDown = true;
+                    ALOGI("FOD already held at screen-off activation");
+                    postUdfpsTriggerEvent(touchX, touchY);
+                }
             }
 
             struct pollfd pfds[2] = {
@@ -373,6 +422,7 @@ class UdfpsSubHal : public ISensorsSubHal {
                     continue;
                 }
                 ALOGE("poll() failed: %s", strerror(errno));
+                reportedDown = false;
                 close(inputFd);
                 inputFd = -1;
                 continue;
@@ -388,6 +438,7 @@ class UdfpsSubHal : public ISensorsSubHal {
                 close(inputFd);
                 inputFd = -1;
                 cachedTouchPath.clear();
+                reportedDown = false;
                 continue;
             }
 
@@ -397,21 +448,48 @@ class UdfpsSubHal : public ISensorsSubHal {
 
             struct input_event ev;
             while (read(inputFd, &ev, sizeof(ev)) == sizeof(ev)) {
+                if (ev.type == EV_SYN && ev.code == SYN_DROPPED) {
+                    ALOGW("evdev SYN_DROPPED on %s, waiting for SYN_REPORT to resync",
+                          kTouchDeviceName);
+                    syncDropped = true;
+                    continue;
+                }
+                if (syncDropped) {
+                    if (ev.type == EV_SYN && ev.code == SYN_REPORT) {
+                        syncDropped = false;
+                        bool isDown =
+                                syncTouchState(inputFd, scaleX, scaleY, &mtSlot, &touchX, &touchY);
+                        if (!isDown) {
+                            reportedDown = false;
+                            if (!mEnabled.load()) break;
+                        } else if (!reportedDown && mEnabled.exchange(false)) {
+                            reportedDown = true;
+                            postUdfpsTriggerEvent(touchX, touchY);
+                            break;
+                        }
+                    }
+                    continue;
+                }
                 if (ev.type == EV_ABS) {
-                    if (ev.code == ABS_MT_POSITION_X) {
+                    if (ev.code == ABS_MT_SLOT) {
+                        mtSlot = ev.value;
+                    } else if (mtSlot == 0 && ev.code == ABS_MT_POSITION_X) {
                         float px = static_cast<float>(ev.value) * scaleX;
                         if (std::fabs(px - kUdfpsCenterX) <= kUdfpsMaxOffset) {
                             touchX = px;
                         }
-                    } else if (ev.code == ABS_MT_POSITION_Y) {
+                    } else if (mtSlot == 0 && ev.code == ABS_MT_POSITION_Y) {
                         float py = static_cast<float>(ev.value) * scaleY;
                         if (std::fabs(py - kUdfpsCenterY) <= kUdfpsMaxOffset) {
                             touchY = py;
                         }
                     }
-                } else if (ev.type == EV_KEY && ev.code == kKeyFodDown && ev.value == 1) {
-                    bool expected = true;
-                    if (mEnabled.compare_exchange_strong(expected, false)) {
+                } else if (ev.type == EV_KEY && ev.code == kKeyFodDown) {
+                    if (ev.value == 0) {
+                        reportedDown = false;
+                        if (!mEnabled.load()) break;
+                    } else if (ev.value == 1 && !reportedDown && mEnabled.exchange(false)) {
+                        reportedDown = true;
                         postUdfpsTriggerEvent(touchX, touchY);
                         break;
                     }

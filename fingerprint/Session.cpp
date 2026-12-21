@@ -36,12 +36,16 @@ struct GoodixEvent {
 
 namespace {
 constexpr char kLhbm[] = "/sys/class/meizu/lcm/display/Lhbm";
-constexpr char kLhbmState[] = "/sys/class/meizu/lcm/display/Lhbm_state";
 constexpr auto kAodEarlyUpGuard = 500ms;
-constexpr auto kAodSafetyTimeout = 600ms;
+constexpr auto kAodEarlyUpTimeout = 600ms;
+// A synthetic DOWN can outlive a touch Goodix discarded before authentication.
+// On mvenus START normally follows the LHBM write by 30-39 ms.
+constexpr auto kSyntheticStartTimeout = 300ms;
+constexpr auto kAodReleaseTimeout = 1500ms;
 constexpr auto kCancelTimeout = 2000ms;
 constexpr int32_t kVendorBase = 1000;
 constexpr int32_t kCaptureStarted = 1002;
+constexpr int32_t kGoodixFingerUp = 1003;
 
 // Goodix calls notify synchronously from several device methods, and also from
 // its worker. Copy the payload before returning and never call Binder on that
@@ -123,9 +127,9 @@ class LhbmTimer {
             if (!mHasTask) {
                 mCv.wait(lock, [this] { return mStopped || mHasTask; });
             } else {
-                mCv.wait_until(lock, mDeadline, [this] {
-                    return mStopped || std::chrono::steady_clock::now() >= mDeadline;
-                });
+                // A pointer-up can replace the watchdog with an earlier deadline.
+                const auto deadline = mDeadline;
+                mCv.wait_until(lock, deadline);
             }
             if (mStopped) return;
             if (mHasTask && std::chrono::steady_clock::now() >= mDeadline) {
@@ -589,7 +593,19 @@ void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
             int32_t vendorCode = 0;
             if (code == kCaptureStarted) {
                 info = AcquiredInfo::START;
+                if (mLit) {
+                    mCapture = Capture::Started;
+                    if (mIsAod && mPointerId == -1 && !mAodReleasePending) {
+                        scheduleAodRelease(mLitSince + kAodReleaseTimeout);
+                    }
+                }
             } else if (code >= kVendorBase) {
+                if (code == kGoodixFingerUp && mLit) {
+                    // SystemUI also ends AOD on VENDOR. Don't forward a late
+                    // release while a new touch is still waiting for START.
+                    if (mCapture == Capture::Waiting) return;
+                    setLhbm(false);
+                }
                 info = AcquiredInfo::VENDOR;
                 vendorCode = code - kVendorBase;
             } else if (code >= 0 && code <= static_cast<int32_t>(AcquiredInfo::RETRYING_CAPTURE)) {
@@ -597,7 +613,7 @@ void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
             }
             if (info != AcquiredInfo::START && info != AcquiredInfo::VENDOR &&
                 info != AcquiredInfo::UNKNOWN && info != AcquiredInfo::RETRYING_CAPTURE) {
-                mCaptureFinished = true;
+                mCapture = Capture::Finished;
                 if (mAodReleasePending) setLhbm(false);
             }
             lock.unlock();
@@ -695,78 +711,82 @@ void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
 }
 
 bool Session::setLhbm(bool enable) {
-    if (mLit == enable) {
-        if (enable) {
-            mCaptureFinished = false;
-            mAodReleasePending = false;
-            ++mLhbmGeneration;
-            mLitSince = std::chrono::steady_clock::now();
-        }
-        return true;
-    }
-    if (!android::base::WriteStringToFile(enable ? "1\n" : "0\n", kLhbm)) {
+    if (!enable && !mLit) return true;
+    // A new DOWN starts another gesture even if the panel is already lit.
+    if (mLit != enable && !android::base::WriteStringToFile(enable ? "1\n" : "0\n", kLhbm)) {
         ALOGE("Set LHBM to %d: %s", enable, strerror(errno));
         return false;
     }
     mLit = enable;
     if (!enable) mIsAod = false;
-    mCaptureFinished = false;
+    mCapture = Capture::Waiting;
     mAodReleasePending = false;
     ++mLhbmGeneration;
     if (enable) mLitSince = std::chrono::steady_clock::now();
     return true;
 }
 
-ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod) {
-    uint64_t generation = 0;
-    {
-        std::lock_guard lock(mLock);
-        if (mClosed) return ScopedAStatus::ok();
-        if (mOperation != Operation::Enroll && mOperation != Operation::Authenticate) {
-            return ScopedAStatus::ok();
-        }
-        if (!setLhbm(true)) return ScopedAStatus::ok();
-        mPointerId = pointerId;
-        mIsAod = isAod;
-        mAodReleasePending = false;
-        ++mLhbmGeneration;
-        generation = mLhbmGeneration;
+ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod, int64_t gestureStart) {
+    std::lock_guard lock(mLock);
+    if (mClosed || (mOperation != Operation::Enroll && mOperation != Operation::Authenticate)) {
+        return ScopedAStatus::ok();
     }
-    // The stock pointer and UI-ready methods are no-ops; the Goodix driver
-    // gets touches directly. Wait briefly for the panel to apply illumination.
-    for (int attempt = 0; attempt < 20; ++attempt) {
-        {
-            std::lock_guard lock(mLock);
-            if (mClosed || !mLit || mLhbmGeneration != generation) break;
-        }
-        std::string state;
-        if (android::base::ReadFileToString(kLhbmState, &state) &&
-            state.find("11") != std::string::npos) break;
-        std::this_thread::sleep_for(5ms);
+    // Goodix waits for Lhbm_state == 11 on its pressure thread. Don't block
+    // the framework's biometric scheduler polling the same node over Binder.
+    if (!setLhbm(true)) return ScopedAStatus::ok();
+    mPointerId = pointerId;
+    mGestureStart = gestureStart;
+    // Keep AOD protection if a physical DOWN takes over after wake.
+    mIsAod = mIsAod || isAod;
+    if (mIsAod) {
+        ALOGD("AOD LHBM requested, pointer %d", pointerId);
+        scheduleAodRelease(mLitSince + (pointerId == -1 ? kSyntheticStartTimeout
+                                                        : kAodReleaseTimeout));
     }
     return ScopedAStatus::ok();
 }
 
-ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod) {
+ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod, int64_t gestureStart) {
     std::lock_guard lock(mLock);
-    if (mClosed) return ScopedAStatus::ok();
-    if (!mLit || pointerId != mPointerId || mAodReleasePending) return ScopedAStatus::ok();
+    if (mClosed || !mLit) return ScopedAStatus::ok();
+    // SystemUI can switch the finger over the sensor without another DOWN.
+    // Conversely a later gesture can reuse the same MotionEvent pointer ID.
+    const bool hasGesture = gestureStart > 0 && mGestureStart > 0;
+    if (hasGesture ? gestureStart != mGestureStart : pointerId != mPointerId) {
+        return ScopedAStatus::ok();
+    }
     const bool aod = mIsAod || isAod;
-    if (!aod || mCaptureFinished ||
-        std::chrono::steady_clock::now() >= mLitSince + kAodEarlyUpGuard) {
+    if (!aod || mCapture == Capture::Finished ||
+        (pointerId != -1 && std::chrono::steady_clock::now() >= mLitSince + kAodEarlyUpGuard)) {
         setLhbm(false);
         return ScopedAStatus::ok();
     }
+    // The start timer can already be waiting for a result. A matching
+    // physical UP above must still work if Goodix never sends that result.
+    if (mAodReleasePending) return ScopedAStatus::ok();
     mAodReleasePending = true;
+    // A synthetic up is a framework timeout, not proof of physical release.
+    if (pointerId != -1 || mCapture != Capture::Waiting) {
+        scheduleAodRelease(mLitSince + kAodEarlyUpTimeout);
+    }
+    return ScopedAStatus::ok();
+}
+
+void Session::scheduleAodRelease(std::chrono::steady_clock::time_point deadline) {
     lhbmTimer().schedule(
             [target = std::weak_ptr<Session>(ref<Session>()), generation = mLhbmGeneration] {
                 if (auto session = target.lock()) {
                     std::lock_guard guard(session->mLock);
-                    if (session->mLhbmGeneration == generation) session->setLhbm(false);
+                    if (session->mLhbmGeneration != generation || !session->mLit) return;
+                    // Bound the wait for Goodix, not the duration of a scan.
+                    if (session->mCapture == Capture::Started) {
+                        session->mAodReleasePending = true;
+                        return;
+                    }
+                    session->setLhbm(false);
                 }
             },
-            mLitSince + kAodSafetyTimeout);
-    return ScopedAStatus::ok();
+            deadline);
 }
 
 ScopedAStatus Session::onPointerDown(int32_t pointerId, int32_t, int32_t, float, float) {
@@ -774,7 +794,8 @@ ScopedAStatus Session::onPointerDown(int32_t pointerId, int32_t, int32_t, float,
 }
 
 ScopedAStatus Session::onPointerDownWithContext(const PointerContext& context) {
-    return handlePointerDown(context.pointerId, context.isAod || context.pointerId == -1);
+    return handlePointerDown(context.pointerId, context.isAod || context.pointerId == -1,
+                             context.gestureStart);
 }
 
 ScopedAStatus Session::onPointerUp(int32_t pointerId) {
@@ -782,7 +803,8 @@ ScopedAStatus Session::onPointerUp(int32_t pointerId) {
 }
 
 ScopedAStatus Session::onPointerUpWithContext(const PointerContext& context) {
-    return handlePointerUp(context.pointerId, context.isAod || context.pointerId == -1);
+    return handlePointerUp(context.pointerId, context.isAod || context.pointerId == -1,
+                           context.gestureStart);
 }
 
 ScopedAStatus Session::onPointerCancelWithContext(const PointerContext&) {
