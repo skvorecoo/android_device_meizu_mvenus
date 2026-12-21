@@ -51,6 +51,10 @@ done
 if [ -z "${SRC}" ]; then
     SRC="adb"
 fi
+if [[ "${SRC}" != adb && ! -d "${SRC}" && ! ( -f "${SRC}" && "${SRC}" == *.zip ) ]]; then
+    echo "ERROR: Expected a dump directory or OTA zip: ${SRC}" >&2
+    exit 1
+fi
 
 function blob_fixup() {
     case "${1}" in
@@ -66,17 +70,38 @@ function blob_fixup() {
         vendor/etc/vintf/manifest/c2_manifest_vendor.xml)
             sed -ni '/dolby/!p' "${2}"
             ;;
-        vendor/etc/init/hw/init.target.rc)
-            sed -i '/^#goodix fingerprint$/,+4d' "${2}"
-            sed -i 's|chmod 0666 /mnt/vendor/persist/fingerprint|chmod 0770 /mnt/vendor/persist/fingerprint|' "${2}"
-            ;;
-    esac
+    esac || {
+        echo "ERROR: Fixup failed for ${1}" >&2
+        exit 1
+    }
+}
+
+# LineageOS 21 extract-utils reports missing files and pin mismatches in
+# red but returns success. An old destination can still exist with -n/-s.
+EXTRACT_FAILED=false
+function colored_echo() {
+    if [ "$1" = red ]; then
+        EXTRACT_FAILED=true
+        printf '%s\n' "$2" >&2
+        return
+    fi
+    shift
+    printf '%s\n' "$*"
 }
 
 # Initialize the helper
 setup_vendor "${DEVICE}" "${VENDOR}" "${ANDROID_ROOT}" false "${CLEAN_VENDOR}"
 
 extract "${MY_DIR}/proprietary-files.txt" "${SRC}" "${KANG}" --section "${SECTION}"
+
+if (( ${#PRODUCT_COPY_FILES_DEST[@]} + ${#PRODUCT_PACKAGES_DEST[@]} == 0 )); then
+    echo "ERROR: No files selected for extraction: ${SECTION}" >&2
+    exit 1
+fi
+if [ "${EXTRACT_FAILED}" = true ]; then
+    echo "ERROR: Incomplete extraction; skipping makefile generation." >&2
+    exit 1
+fi
 
 if [ -f "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" ]; then
     cp "${ANDROID_ROOT}/vendor/${VENDOR}/${DEVICE}/proprietary/vendor/etc/media_profiles_parrot_v1.xml" \
