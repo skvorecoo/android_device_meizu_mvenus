@@ -1,5 +1,8 @@
 dontaudit hal_sensors_default property_socket:sock_file write;
 
+allow hal_sensors_default hal_meizu_sensor_aux_hwservice:hwservice_manager find;
+binder_call(hal_sensors_default, hal_meizu_sensor_aux_default)
+
 # Screen-off UDFPS sub-HAL (sensors.udfps.mvenus.so)
 allow hal_sensors_default input_device:dir r_dir_perms;
 allow hal_sensors_default input_device:chr_file r_file_perms;

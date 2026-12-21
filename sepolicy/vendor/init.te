@@ -1,0 +1,2 @@
+# Set the root disk discard limit from /system/etc/init/hw/init.rc.
+allow init vendor_sysfs_ufs_discard:file { open write };

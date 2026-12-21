@@ -24,3 +24,9 @@ value:2908
 
 [AID_VENDOR_QTR]
 value:2909
+
+[vendor/bin/loc_launcher]
+mode: 0755
+user: AID_GPS
+group: AID_GPS
+caps: SETGID SETUID

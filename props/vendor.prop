@@ -4,7 +4,6 @@ keyguard.no_require_sim=true
 ro.com.android.dataroaming=true
 ro.logd.size.stats=64K
 log.tag.stats_log=I
-ro.mediaserver.64b.enable=true
 graphics.gpu.profiler.support=true
 ro.surface_flinger.use_color_management=true
 ro.surface_flinger.protected_contents=true
@@ -23,7 +22,6 @@ ro.vendor.meizu.carrier.model=M431Q
 persist.vendor.qcomsysd.enabled=1
 vendor.power.pasr.enabled=true
 vendor.pasr.activemode.enabled=true
-persist.backup.ntpServer=0.pool.ntp.org
 sys.vendor.shutdown.waittime=500
 ro.frp.pst=/dev/block/bootdevice/by-name/frp
 ro.vendor.beluga.p=0x3
@@ -38,9 +36,9 @@ ro.incremental.enable=yes
 vendor.meizu.ifaa.version=4
 ro.vendor.qspm.enable=true
 persist.vendor.radio.enableadvancedscan=true
+# init.class_main.sh starts DataQTI and ADPL in concurrent mode.
+persist.vendor.data.mode=concurrent
 persist.sys.fuse.passthrough.enable=true
-ro.wt_final_release=1
-ro.wt_compile_factory_version=0
 vendor.hw.fm.init=0
 vendor.mm.enable.qcom_parser=16777215
 ro.hardware.vulkan=adreno
@@ -58,8 +56,6 @@ persist.vendor.audio.fluence.voicecall=true
 persist.vendor.audio.fluence.voicerec=false
 persist.vendor.audio.fluence.speaker=true
 persist.vendor.audio.fluence.tmic.enabled=false
-ro.qc.sdk.audio.ssr=false
-ro.qc.sdk.audio.fluencetype=none
 persist.vendor.audio.spv3.enable=true
 persist.vendor.audio.avs.afe_api_version=2
 vendor.audio.tunnel.encode=false
@@ -80,11 +76,8 @@ vendor.audio.safx.pbe.enabled=false
 vendor.audio.parser.ip.buffer.size=262144
 vendor.audio.flac.sw.decoder.24bit=true
 vendor.audio.hal.boot.timeout.ms=20000
-persist.vendor.bt.a2dp_offload_cap=sbc-aptx-aptxtws-aptxhd-aac-ldac
 vendor.audio.use.sw.mpegh.decoder=true
 vendor.audio.hw.aac.encoder=false
-audio.sys.noisy.broadcast.delay=600
-audio.sys.offload.pstimeout.secs=3
 ro.af.client_heap_size_kbyte=7168
 vendor.audio_hal.in_period_size=144
 vendor.audio_hal.period_multiplier=3
@@ -160,7 +153,6 @@ ro.vendor.bluetooth.csip_qti=true
 camera.disable_zsl_mode=1
 ro.camera.enableCamera1MaxZsl=1
 drm.service.enabled=true
-persist.demo.hdmirotationlock=false
 persist.sys.sf.color_saturation=1.0
 debug.sf.hw=0
 debug.egl.hw=0
@@ -174,7 +166,8 @@ vendor.display.comp_mask=0
 vendor.display.enable_optimize_refresh=0
 vendor.display.use_smooth_motion=1
 vendor.display.disable_stc_dimming=1
-vendor.display.enable_dpps_dynamic_fps=1
+# DPPS rejects FPS update events on the ILI7838E panel with EOPNOTSUPP.
+vendor.display.enable_dpps_dynamic_fps=0
 vendor.display.idle_time=0
 debug.sf.use_phase_offsets_as_durations=1
 debug.sf.early.app.duration=13666666
@@ -215,7 +208,6 @@ persist.vendor.radio.sib16_support=1
 persist.vendor.radio.custom_ecc=1
 persist.vendor.radio.procedure_bytes=SKIP
 persist.vendor.radio.rat_on=combine
-persist.vendor.ims.dropset_feature=1
 vendor.usb.rndis.func.name=gsi
 vendor.usb.rmnet.func.name=gsi
 vendor.usb.rmnet.inst.name=rmnet
@@ -231,13 +223,9 @@ persist.sys.meizu.wmark_extra_free_kbytes_12g=34816
 persist.sys.meizu.wmark_extra_free_kbytes_16g=35840
 vendor.usb.controller=a600000.dwc3
 
-# Camera & Media profiles (4K / auxiliary lenses)
-media.settings.xml=/vendor/etc/media_profiles_parrot_v1.xml
+# Camera auxiliary lenses
 vendor.camera.aux.packagelist=org.lineageos.aperture,com.android.camera
 persist.vendor.camera.privapp.list=org.lineageos.aperture,com.android.camera
-
-# Connectivity Engine (CNE) for VoWiFi / IWLAN
-persist.vendor.cne.feature=1
 
 # Disable Flyme NAS power-on optimization so incoming SMS are delivered immediately
 persist.vendor.radio.poweron_opt=0

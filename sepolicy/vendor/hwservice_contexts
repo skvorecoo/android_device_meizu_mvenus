@@ -1,0 +1,2 @@
+vendor.meizu.sensor_aux::ISensorAux u:object_r:hal_meizu_sensor_aux_hwservice:s0
+vendor.qti.hardware.radio.qcriNvOpt::IqcriNvOpt u:object_r:hal_rilnv_hwservice:s0

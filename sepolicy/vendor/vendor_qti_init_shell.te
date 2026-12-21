@@ -1,0 +1,2 @@
+# init.qcom.post_boot.sh triggers ssr_setup through persist.vendor.ssr.restart_level.
+set_prop(vendor_qti_init_shell, vendor_ssr_prop)

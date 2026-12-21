@@ -1,2 +1,5 @@
 set_prop(rild, vendor_odm_ril_prop)
 dontaudit rild vendor_default_prop:property_service set;
+
+# Both qcrild instances publish their own IqcriNvOpt service.
+add_hwservice(rild, hal_rilnv_hwservice)
