@@ -37,8 +37,7 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/common/libqti-perfd-client \
     hardware/qcom-caf/common/memtrack \
     hardware/qcom-caf/thermal \
-    vendor/qcom/opensource/usb/etc \
-    vendor/qcom/opensource/vibrator
+    vendor/qcom/opensource/usb/etc
 
 # Display
 PRODUCT_COPY_FILES += \
@@ -82,8 +81,7 @@ PRODUCT_COPY_FILES += \
 
 # Vibrator
 PRODUCT_PACKAGES += \
-    android.hardware.vibrator-service.mvenus \
-    vibrator.default
+    android.hardware.vibrator-service.mvenus
 
 # Wi-Fi
 PRODUCT_PACKAGES += \
