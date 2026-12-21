@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: 2024 The LineageOS Project
+     SPDX-FileCopyrightText: The LineageOS Project
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
@@ -91,7 +91,7 @@
         <item>1650</item>
     </array>
     <!-- Prevent UDFPS from forcing a 60->144->60 Hz DSI mode switch while LHBM is active,
-         which corrupts ILI7838E ADFR/GDSC state and causes 6 FPS + white horizontal lines -->
+         which corrupts ILI7838E ADFR/GDSC state and causes 6 FPS + white horizontal lines. -->
     <bool name="config_ignoreUdfpsVote">true</bool>
 
     <!-- Doze / AOD polish -->

@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
 <resources>
     <!-- Factory Flyme 11.0.6.1G status bar height and rounded corner radius -->
     <dimen name="status_bar_height_portrait">100px</dimen>

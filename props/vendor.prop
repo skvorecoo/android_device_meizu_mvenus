@@ -1,4 +1,9 @@
-# Vendor properties extracted from Flyme 11.0.6.1G
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+# Vendor properties extracted from Flyme 11.0.6.4G
 ro.minui.pixel_format=RGBX_8888
 keyguard.no_require_sim=true
 ro.com.android.dataroaming=true
@@ -227,5 +232,5 @@ vendor.usb.controller=a600000.dwc3
 vendor.camera.aux.packagelist=org.lineageos.aperture,com.android.camera
 persist.vendor.camera.privapp.list=org.lineageos.aperture,com.android.camera
 
-# Disable Flyme NAS power-on optimization so incoming SMS are delivered immediately
+# Disable Flyme NAS power-on optimization so incoming SMS are delivered immediately.
 persist.vendor.radio.poweron_opt=0

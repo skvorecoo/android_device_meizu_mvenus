@@ -1,7 +1,8 @@
 #
-# SPDX-FileCopyrightText: 2024 The LineageOS Project
+# SPDX-FileCopyrightText: The LineageOS Project
 # SPDX-License-Identifier: Apache-2.0
 #
+
 # Custom boot.img packaging for Meizu Lucky 08 (mvenus).
 #
 # Meizu's ABL concatenates vendor_boot (~9.7 MiB) + boot + recovery (~63.6 MiB

@@ -1,3 +1,8 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
 DEVICE_PATH := device/meizu/mvenus
 
 BUILD_BROKEN_DUP_RULES := true
@@ -68,6 +73,7 @@ AUDIO_FEATURE_ENABLED_PAL_HIDL := true
 AUDIO_FEATURE_ENABLED_PROXY_DEVICE := true
 TARGET_USES_QCOM_MM_AUDIO := true
 
+# Wi-Fi
 # Use the Qualcomm WLAN backend with the Flyme kernel's driver control node.
 BOARD_WLAN_DEVICE := qcwcn
 BOARD_HOSTAPD_DRIVER := NL80211
