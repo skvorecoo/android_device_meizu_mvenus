@@ -29,6 +29,12 @@ BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_BOOT_HEADER_VERSION := 4
 BOARD_MKBOOTIMG_ARGS := --header_version $(BOARD_BOOT_HEADER_VERSION)
+BOARD_MKBOOTIMG_ARGS += --dtb_offset 0x01f00000
+BOARD_KERNEL_CMDLINE := video=vfb:640x400,bpp=32,memsize=3072000 msm_geni_serial.con_enabled=0
+BOARD_BOOTCONFIG := androidboot.hardware=qcom androidboot.memcg=1 androidboot.usbcontroller=a600000.dwc3
+BOARD_INCLUDE_DTB_IN_BOOTIMG := true
+BOARD_PREBUILT_DTBIMAGE_DIR := $(KERNEL_PATH)/images/dtbs
+BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := 100663296
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 BOARD_RAMDISK_USE_LZ4 := true
 BOARD_BOOTIMAGE_PARTITION_SIZE := 100663296
@@ -37,10 +43,19 @@ BOARD_COPY_BOOT_IMAGE_TO_TARGET_FILES := true
 BOARD_DTBOIMG_PARTITION_SIZE := 25165824
 BOARD_PREBUILT_DTBOIMAGE := $(KERNEL_PATH)/images/dtbo.img
 
+# Keep the first occurrence of each module in Flyme's load order.
+mvenus-module-list = $(addprefix $(dir $(1)),$(shell awk '!seen[$$0]++' $(1)))
+
 DLKM_MODULES_PATH := $(KERNEL_PATH)/modules/dlkm
 BOARD_VENDOR_KERNEL_MODULES := $(wildcard $(DLKM_MODULES_PATH)/*.ko)
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(patsubst %,$(DLKM_MODULES_PATH)/%,$(shell cat $(DLKM_MODULES_PATH)/modules.load))
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(call mvenus-module-list,$(DLKM_MODULES_PATH)/modules.load)
 BOARD_VENDOR_KERNEL_MODULES_BLOCKLIST_FILE := $(DLKM_MODULES_PATH)/modules.blocklist
+
+RAMDISK_MODULES_PATH := $(KERNEL_PATH)/modules/ramdisk
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard $(RAMDISK_MODULES_PATH)/*.ko)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(call mvenus-module-list,$(RAMDISK_MODULES_PATH)/modules.load)
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(call mvenus-module-list,$(RAMDISK_MODULES_PATH)/modules.load.recovery)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_BLOCKLIST_FILE := $(RAMDISK_MODULES_PATH)/modules.blocklist
 
 BOARD_USES_QCOM_HARDWARE := true
 
@@ -62,7 +77,6 @@ BOARD_WPA_SUPPLICANT_PRIVATE_LIB := lib_driver_cmd_qcwcn
 WPA_SUPPLICANT_VERSION := VER_0_8_X
 CONFIG_IEEE80211AX := true
 WIFI_DRIVER_DEFAULT := qca_cld3
-WIFI_HIDL_UNIFIED_SUPPLICANT_SERVICE_RC_ENTRY := true
 WIFI_HIDL_FEATURE_DUAL_INTERFACE := true
 WIFI_DRIVER_STATE_CTRL_PARAM := "/dev/wlan"
 WIFI_DRIVER_STATE_ON := "ON"
@@ -112,7 +126,7 @@ include device/qcom/sepolicy_vndr/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 SYSTEM_EXT_PRIVATE_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/system_ext/private
 
-# A/B OTA (stock vendor_boot is preserved across both slots)
+# A/B OTA
 AB_OTA_UPDATER := true
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.default
 AB_OTA_PARTITIONS := \
@@ -125,6 +139,7 @@ AB_OTA_PARTITIONS := \
     vbmeta \
     vbmeta_system \
     vendor \
+    vendor_boot \
     vendor_dlkm
 
 # AVB
