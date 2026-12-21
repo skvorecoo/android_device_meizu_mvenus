@@ -40,6 +40,9 @@ PRODUCT_SOONG_NAMESPACES += \
     vendor/qcom/opensource/usb/etc
 
 # Display
+TARGET_SCREEN_WIDTH := 1264
+TARGET_SCREEN_HEIGHT := 2780
+
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/display/starbrightness.xml:$(TARGET_COPY_OUT_VENDOR)/etc/display/starbrightness.xml \
     $(LOCAL_PATH)/configs/displayconfig/display_id_4630947233747351938.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630947233747351938.xml
