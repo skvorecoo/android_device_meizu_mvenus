@@ -68,14 +68,9 @@ on post-fs-data
     chown system system /dev/goodix_fp
     chown system system /sys/class/meizu/lcm/display/Lhbm
     chown system system /sys/class/meizu/lcm/display/Lhbm_state
-    chmod 666 /dev/goodix_fp
+    chmod 0660 /dev/goodix_fp
     chown system system /dev/mz_rpmb_ctl
     chmod 0660 /dev/mz_rpmb_ctl
-
-on fs && property:ro.boot.product.vendor.sku=taro
-    mkdir /mnt/vendor/spunvm 0660 system system
-    wait /dev/block/bootdevice/by-name/spunvm
-    mount vfat /dev/block/bootdevice/by-name/spunvm /mnt/vendor/spunvm rw noatime shortname=lower,uid=1000,gid=1000,dmask=007,fmask=007,context=u:object_r:vendor_spunvm_file:s0
 
 on post-fs
     # set RLIMIT_MEMLOCK to 64MB
@@ -149,9 +144,9 @@ on boot
     #-T82431AA1-flyme-#1352129,huangxinglue.wt,add,20240624,add gesture control permission
     #+T82431AA1-flyme-#1362586,huangxinglue.wt,add,20240624,add gesture control permission
     chown system system /sys/kernel/display_drivers/aod_light_mode
-    chmod 0666 /sys/kernel/display_drivers/aod_light_mode
+    chmod 0660 /sys/kernel/display_drivers/aod_light_mode
     # Permissions for display  {@start
-    chmod 0666 /sys/kernel/display_drivers/dynamic_te
+    chmod 0660 /sys/kernel/display_drivers/dynamic_te
     chown system system /sys/kernel/display_drivers/dynamic_te
     #@end }
     #-T82431AA1-flyme-#1362586,huangxinglue.wt,add,20240624,add gesture control permission
@@ -227,94 +222,9 @@ service vendor.cnss_diag /system/vendor/bin/cnss_diag -q -f -t HELIUM
    group system wifi inet sdcard_rw media_rw diag
    oneshot
 
-#mode=1
-on property:vendor.sysctl.tx=01
-    start vendor_cmd_tool01
-service vendor_cmd_tool01 /vendor/bin/vendor_cmd_tool -f /vendor/etc/wifi/vendor_cmd.xml -i wlan0 --START_CMD --SAR_SET --ENABLE 7 --NUM_SPECS 1 --SAR_SPEC --NESTED_AUTO --CHAIN 0 --POW_IDX 0 --END_ATTR --END_ATTR --END_CMD
-    class main
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:sar:s0
-
-#mode=2
-on property:vendor.sysctl.tx=02
-    start vendor_cmd_tool02
-service vendor_cmd_tool02 /vendor/bin/vendor_cmd_tool -f /vendor/etc/wifi/vendor_cmd.xml -i wlan0 --START_CMD --SAR_SET --ENABLE 7 --NUM_SPECS 1 --SAR_SPEC --NESTED_AUTO --CHAIN 0 --POW_IDX 1 --END_ATTR --END_ATTR --END_CMD
-    class main
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:sar:s0
-
-#mode=3
-on property:vendor.sysctl.tx=03
-    start vendor_cmd_tool03
-service vendor_cmd_tool03 /vendor/bin/vendor_cmd_tool -f /vendor/etc/wifi/vendor_cmd.xml -i wlan0 --START_CMD --SAR_SET --ENABLE 7 --NUM_SPECS 1 --SAR_SPEC --NESTED_AUTO --CHAIN 0 --POW_IDX 2 --END_ATTR --END_ATTR --END_CMD
-    class main
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:sar:s0
-
-#mode=4
-on property:vendor.sysctl.tx=04
-    start vendor_cmd_tool04
-service vendor_cmd_tool04 /vendor/bin/vendor_cmd_tool -f /vendor/etc/wifi/vendor_cmd.xml -i wlan0 --START_CMD --SAR_SET --ENABLE 7 --NUM_SPECS 1 --SAR_SPEC --NESTED_AUTO --CHAIN 0 --POW_IDX 3 --END_ATTR --END_ATTR --END_CMD
-    class main
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:sar:s0
-
-#wifi sar off
-on property:vendor.sysctl.tx=00
-    start vendor_cmd_tool00
-service vendor_cmd_tool00 /vendor/bin/vendor_cmd_tool -f /vendor/etc/wifi/vendor_cmd.xml -i wlan0 --START_CMD --SAR_SET --ENABLE 5 --NUM_SPECS 1 --SAR_SPEC --NESTED_AUTO --CHAIN 0 --POW_IDX 0 --END_ATTR --END_ATTR --END_CMD
-    class main
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:sar:s0
-
-#+T82431AA1-5856 yuanchengbo1.wt 20240627 add widewine key check function
-service check_keybox /vendor/bin/check_keybox
-    class core
-    user root
-    group media mediadrm drmrpc
-    oneshot
-    disabled
-	seclabel u:r:check_keybox:s0
-
-on late-fs
-   start check_keybox
-#-T82431AA1-5856 yuanchengbo1.wt 20240627 add widewine key check function
-
 on early-boot && property:persist.vendor.pcie.boot_option=*
     write /sys/bus/platform/devices/1c00000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
     write /sys/bus/platform/devices/1c08000.qcom,pcie/debug/boot_option ${persist.vendor.pcie.boot_option}
-
-on property:vendor.post_boot.parsed=1
-    enable vendor.qvirtmgr
-    start  vendor.qvirtmgr
-
-#+T82431AA1-5855, yuanchengbo1.wt, ADD, 20240620, Add check attestation key func.
-service check_keymaster /vendor/bin/check_keymaster
-   class main
-   user system
-   group system
-   oneshot
-   disabled
-   seclabel u:r:check_keymaster:s0
-
-on late-fs
-   start check_keymaster
-#-T82431AA1-5855, yuanchengbo1.wt, ADD, 20240620, Add check attestation key func.
 
 #lnc add for fingerprint factory test
 on boot

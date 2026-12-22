@@ -46,6 +46,6 @@ on early-boot
 
 on post-fs-data && property:ro.build.type=userdebug
     #sensors log dir
-    mkdir /data/vendor/sensors 0777 system system
-    mkdir /data/vendor/sensors/scripts 0777 system system
-    mkdir /data/vendor/sensors/diag_cfg 0777 system system
+    mkdir /data/vendor/sensors 0770 system system
+    mkdir /data/vendor/sensors/scripts 0770 system system
+    mkdir /data/vendor/sensors/diag_cfg 0770 system system
