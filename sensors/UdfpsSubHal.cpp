@@ -539,7 +539,7 @@ class UdfpsSubHal : public ISensorsSubHal {
 
 __attribute__((visibility("default"))) extern "C" ISensorsSubHal* sensorsHalGetSubHal_2_1(
         uint32_t* version) {
-    static UdfpsSubHal subHal;
+    static const auto subHal = ::android::sp<UdfpsSubHal>::make();
     *version = SUB_HAL_2_1_VERSION;
-    return &subHal;
+    return subHal.get();
 }
