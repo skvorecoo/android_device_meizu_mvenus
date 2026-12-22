@@ -419,6 +419,12 @@ PRODUCT_PACKAGES += \
     libril \
     librilutils
 
+# Telephony / IMS shared library permissions
+PRODUCT_PACKAGES += \
+    ims_ext_common.xml \
+    qti_telephony_hidl_wrapper.xml \
+    qti_telephony_utils.xml
+
 # Security - vendor modules
 PRODUCT_PACKAGES += \
     android.hardware.authsecret@1.0.vendor \
