@@ -185,7 +185,6 @@ PRODUCT_PACKAGES += \
     android.hardware.soundtrigger@2.3-impl \
     android.hardware.soundtrigger@2.3.vendor \
     audio.bluetooth.default \
-    audio.primary.default \
     audio.r_submix.default \
     audio.usb.default \
     libalsautils \
@@ -248,8 +247,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.atrace@1.0-service \
     android.hardware.atrace@1.0.vendor \
-    android.hardware.automotive.vehicle@2.0-manager-lib \
-    android.hardware.automotive.vehicle@2.0.vendor \
     android.hardware.boot@1.0.vendor \
     android.hardware.boot@1.1.vendor \
     android.hardware.boot@1.2-service \
@@ -299,7 +296,6 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.3.vendor \
     android.hardware.graphics.composer@2.4.vendor \
     android.hardware.renderscript@1.0-impl \
-    gralloc.default \
     libdrm.vendor \
     vendor.display.config@1.0.vendor \
     vendor.display.config@1.1.vendor \
@@ -401,7 +397,6 @@ PRODUCT_PACKAGES += \
     android.hardware.power@1.2.vendor \
     android.hardware.thermal@1.0.vendor \
     android.hardware.thermal@2.0.vendor \
-    power.default \
     vendor.qti.hardware.perf@2.0.vendor \
     vendor.qti.hardware.perf@2.1.vendor \
     vendor.qti.hardware.perf@2.2.vendor \
@@ -421,7 +416,6 @@ PRODUCT_PACKAGES += \
     android.hardware.radio@1.4.vendor \
     android.hardware.radio@1.5.vendor \
     android.hardware.radio@1.6.vendor \
-    libreference-ril \
     libril \
     librilutils
 
