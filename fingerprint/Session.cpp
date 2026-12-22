@@ -46,6 +46,7 @@ constexpr auto kAodEarlyUpTimeout = 600ms;
 // On mvenus START normally follows the LHBM write by 30-39 ms.
 constexpr auto kSyntheticStartTimeout = 300ms;
 constexpr auto kAodReleaseTimeout = 1500ms;
+constexpr auto kAodCaptureTimeout = 5000ms;
 constexpr auto kCancelTimeout = 2000ms;
 constexpr int32_t kVendorBase = 1000;
 constexpr int32_t kCaptureStarted = 1002;
@@ -566,8 +567,12 @@ bool Session::closed() const {
 }
 
 bool Session::clientDead() const {
-    std::lock_guard lock(mLock);
-    return mClientDead;
+    {
+        std::lock_guard lock(mLock);
+        if (mClientDead) return true;
+    }
+    auto binder = mCallback->asBinder();
+    return AIBinder_isRemote(binder.get()) && AIBinder_ping(binder.get()) != STATUS_OK;
 }
 
 void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
@@ -782,9 +787,13 @@ void Session::scheduleAodRelease(std::chrono::steady_clock::time_point deadline)
                 if (auto session = target.lock()) {
                     std::lock_guard guard(session->mLock);
                     if (session->mLhbmGeneration != generation || !session->mLit) return;
-                    // Bound the wait for Goodix, not the duration of a scan.
-                    if (session->mCapture == Capture::Started) {
+                    // Bound the wait for Goodix, not the duration of a scan, while still
+                    // guaranteeing LHBM turns off if Goodix stalls after START.
+                    if (session->mCapture == Capture::Started &&
+                        std::chrono::steady_clock::now() <
+                                session->mLitSince + kAodCaptureTimeout) {
                         session->mAodReleasePending = true;
+                        session->scheduleAodRelease(session->mLitSince + kAodCaptureTimeout);
                         return;
                     }
                     session->setLhbm(false);

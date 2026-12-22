@@ -22,7 +22,7 @@ __attribute__((visibility("default"))) int get_force_path(char* path) {
         const char* node = entry->d_name;
         if (strncmp(node, "event", 5) != 0 || !node[5] ||
             strspn(node + 5, "0123456789") != strlen(node + 5)) continue;
-        android::base::unique_fd fd(openat(dirfd(dir), node, O_RDWR | O_CLOEXEC));
+        android::base::unique_fd fd(openat(dirfd(dir), node, O_RDONLY | O_CLOEXEC));
         char name[80] = {};
         if (fd < 0 || ioctl(fd.get(), EVIOCGNAME(sizeof(name) - 1), name) <= 0) continue;
         if (strcmp(name, "main_touch") && strcmp(name, "fts") && strcmp(name, "fts_ts") &&

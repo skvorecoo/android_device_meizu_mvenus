@@ -9,7 +9,6 @@
 
 #include <aidl/android/hardware/biometrics/common/ComponentInfo.h>
 #include <aidl/android/hardware/biometrics/fingerprint/BnFingerprint.h>
-#include <android-base/logging.h>
 #include <android/binder_manager.h>
 #include <android/binder_process.h>
 #include <dlfcn.h>
@@ -70,7 +69,8 @@ class Fingerprint final : public BnFingerprint {
                 ALOGW("Force-closing dead previous fingerprint session");
                 mSession->forceClose();
             } else {
-                LOG(FATAL) << "Open session already exists!";
+                ALOGE("Cannot create session: another session is active");
+                return ScopedAStatus::fromStatus(STATUS_FAILED_TRANSACTION);
             }
         }
         std::string path = "/data/vendor_de/" + std::to_string(userId) + "/fpdata";
