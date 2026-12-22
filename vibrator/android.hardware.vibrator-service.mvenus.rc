@@ -7,14 +7,3 @@ service vendor.vibrator.mvenus /vendor/bin/hw/android.hardware.vibrator-service.
     class hal
     user system
     group system input
-
-# Grant system access to FS3001 hardware waveform sysfs nodes (matching stock
-# Flyme init.target.rc). Keep bypass_system_gain=1 (stock default) so mz_id
-# 30200 (RAM seq 2) and 30201 (RAM seq 1) honour /sys/class/leds/vibrator/gain.
-on boot
-    chown system system /sys/class/leds/vibrator/effect_id
-    chown system system /sys/class/leds/vibrator/activate
-    chown system system /sys/class/leds/vibrator/gain
-    chmod 0660 /sys/class/leds/vibrator/effect_id
-    chmod 0660 /sys/class/leds/vibrator/activate
-    chmod 0660 /sys/class/leds/vibrator/gain

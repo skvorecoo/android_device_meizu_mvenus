@@ -84,7 +84,7 @@ int openFshapticDevice(bool* supportGain) {
             continue;
         }
         std::string devPath = std::string(kInputDir) + "/" + de->d_name;
-        int fd = TEMP_FAILURE_RETRY(open(devPath.c_str(), O_RDWR | O_CLOEXEC));
+        int fd = TEMP_FAILURE_RETRY(open(devPath.c_str(), O_RDONLY | O_CLOEXEC));
         if (fd < 0) {
             continue;
         }
@@ -97,6 +97,13 @@ int openFshapticDevice(bool* supportGain) {
 
         if (strcmp(name, kHapticDevName) != 0) {
             close(fd);
+            continue;
+        }
+
+        close(fd);
+        fd = TEMP_FAILURE_RETRY(open(devPath.c_str(), O_RDWR | O_CLOEXEC));
+        if (fd < 0) {
+            PLOG(ERROR) << "Failed to open " << devPath << " read-write";
             continue;
         }
 
@@ -300,9 +307,8 @@ class Vibrator : public BnVibrator {
         mUserMagnitude = kStrongMagnitude;
         if (mFd >= 0) {
             stopLocked();
-        } else {
-            writeSysfs(kActivatePath, "0");
         }
+        writeSysfs(kActivatePath, "0");
         return ndk::ScopedAStatus::ok();
     }
 
@@ -420,7 +426,7 @@ class Vibrator : public BnVibrator {
     }
 
     ndk::ScopedAStatus setAmplitude(float amplitude) override {
-        if (amplitude <= 0.0f || amplitude > 1.0f) {
+        if (!(amplitude > 0.0f && amplitude <= 1.0f)) {
             return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
         }
         if (mFd < 0 || !mSupportGain) {
@@ -505,9 +511,8 @@ class Vibrator : public BnVibrator {
         return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
-    ndk::ScopedAStatus getSupportedBraking(std::vector<Braking>* _aidl_return) override {
-        *_aidl_return = {};
-        return ndk::ScopedAStatus::ok();
+    ndk::ScopedAStatus getSupportedBraking(std::vector<Braking>* /*_aidl_return*/) override {
+        return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
     }
 
     ndk::ScopedAStatus composePwle(const std::vector<PrimitivePwle>& /*composite*/,
