@@ -103,7 +103,7 @@
          The approximation rect is 25px taller than the factory 100px so the
          reported cutout inset keeps content further from the camera. -->
     <string name="config_mainBuiltInDisplayCutout" translatable="false">M0,76m-40,0a40,40 0,1 1,80 0a40,40 0,1 1,-80 0</string>
-    <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M 0.0,0.0 h 62 v 125 h -62 Z</string>
+    <string name="config_mainBuiltInDisplayCutoutRectApproximation" translatable="false">M -31.0,0.0 h 62 v 125 h -62 Z</string>
     <bool name="config_fillMainBuiltInDisplayCutout">true</bool>
 
     <!-- Wi-Fi Display (Miracast) -->

@@ -6,7 +6,7 @@
 # Vendor properties extracted from Flyme 11.0.6.4G
 ro.minui.pixel_format=RGBX_8888
 keyguard.no_require_sim=true
-ro.com.android.dataroaming=true
+ro.com.android.dataroaming=false
 ro.logd.size.stats=64K
 log.tag.stats_log=I
 graphics.gpu.profiler.support=true
@@ -159,8 +159,6 @@ camera.disable_zsl_mode=1
 ro.camera.enableCamera1MaxZsl=1
 drm.service.enabled=true
 persist.sys.sf.color_saturation=1.0
-debug.sf.hw=0
-debug.egl.hw=0
 debug.sf.latch_unsignaled=1
 debug.mdpcomp.logs=0
 vendor.gralloc.disable_ubwc=0
@@ -223,10 +221,6 @@ vendor.usb.use_ffs_mtp=1
 sys.usb.mtp.batchcancel=1
 vendor.usb.use_gadget_hal=0
 debug.stagefright.ccodec=4
-persist.sys.meizu.wmark_extra_free_kbytes_8g=38912
-persist.sys.meizu.wmark_extra_free_kbytes_12g=34816
-persist.sys.meizu.wmark_extra_free_kbytes_16g=35840
-vendor.usb.controller=a600000.dwc3
 
 # Camera auxiliary lenses
 vendor.camera.aux.packagelist=org.lineageos.aperture,com.android.camera

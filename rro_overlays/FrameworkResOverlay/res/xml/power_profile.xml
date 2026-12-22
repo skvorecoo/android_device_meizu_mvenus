@@ -97,14 +97,6 @@
         <value>.02</value>
         <value>.2</value>
         <value>2</value>
-        <value>0</value>
-        <value>4</value>
-        <value>180.8</value>
-        <value>183.8</value>
-        <value>183.8</value>
-        <value>183.8</value>
-        <value>183.8</value>
-        <value>183.8</value>
     </array>
     <item name="modem.controller.sleep">0</item>
     <item name="modem.controller.idle">4</item>
