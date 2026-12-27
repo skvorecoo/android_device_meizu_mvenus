@@ -121,7 +121,6 @@ PRODUCT_COPY_FILES += \
 # Select the owners of the CAF init scripts and VINTF fragments so they
 # are included in vendorimage as well as in the target files.
 PRODUCT_PACKAGES += \
-    android.hardware.audio.service_64.rc \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
     audio.primary.parrot \
     audioadsprpcd \
@@ -133,6 +132,9 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.demura-service
 
 # Audio - vendor modules
+PRODUCT_COPY_FILES += \
+    hardware/qcom-caf/sm8450/audio/primary-hal/hal/android.hardware.audio.service_64.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.audio.service_64.rc
+
 PRODUCT_PACKAGES += \
     android.hardware.audio.common-util.vendor \
     android.hardware.audio.common@2.0-util.vendor \
@@ -391,7 +393,7 @@ PRODUCT_PACKAGES += \
     android.hardware.health@2.1-impl-qti \
     android.hardware.health@2.1-service \
     android.hardware.health@2.1.vendor \
-    android.hardware.power-V1-ndk_platform.vendor \
+    android.hardware.power-V1-ndk_platform.vendor:32 \
     android.hardware.power@1.0.vendor \
     android.hardware.power@1.1.vendor \
     android.hardware.power@1.2.vendor \
@@ -456,7 +458,7 @@ PRODUCT_PACKAGES += \
     android.hardware.usb@1.0.vendor \
     android.hardware.usb@1.1.vendor \
     android.hardware.usb@1.2.vendor \
-    android.hardware.usb@1.3-service-qti \
+    android.hardware.usb-service.qti \
     init.qcom.usb.rc \
     init.qcom.usb.sh
 
