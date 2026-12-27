@@ -4,6 +4,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+// Flyme's lazy wifilearner service declares this proprietary interface in init.
+prebuilt_hidl_interfaces {
+    name: "mvenus_wifilearner_hidl_interfaces",
+    interfaces: ["vendor.qti.hardware.wifi.wifilearner@1.0::IWifiStats"],
+}
+
 // Keep the legacy NDK SONAMEs required by the Flyme vendor binaries.
 cc_library_shared {
     name: "android.hardware.common-V2-ndk_platform",
