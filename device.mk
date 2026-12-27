@@ -122,19 +122,22 @@ PRODUCT_COPY_FILES += \
 # are included in vendorimage as well as in the target files.
 PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
-    audio.primary.parrot \
-    audioadsprpcd \
     init.qti.display_boot.rc \
     ipacm \
-    vendor.qti.hardware.AGMIPC@1.0-service \
     vendor.qti.hardware.display.allocator-service \
     vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.demura-service
 
-# Audio - vendor modules
-PRODUCT_COPY_FILES += \
-    hardware/qcom-caf/sm8450/audio/primary-hal/hal/android.hardware.audio.service_64.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.audio.service_64.rc
+# Flyme provides both ABIs of the complete PAL/AGM stack. Avoid generating
+# competing CAF install rules for the same vendor paths.
+PRODUCT_SOURCE_ROOT_DIRS += -hardware/qcom-caf/sm8450/audio
 
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/android.hardware.audio.service_64.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.audio.service_64.rc \
+    $(LOCAL_PATH)/rootdir/etc/vendor.qti.audio-adsprpc-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.qti.audio-adsprpc-service.rc \
+    $(LOCAL_PATH)/rootdir/etc/vendor.qti.hardware.AGMIPC@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.qti.hardware.AGMIPC@1.0-service.rc
+
+# Audio - vendor modules
 PRODUCT_PACKAGES += \
     android.hardware.audio.common-util.vendor \
     android.hardware.audio.common@2.0-util.vendor \
