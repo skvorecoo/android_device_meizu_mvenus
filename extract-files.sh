@@ -58,6 +58,24 @@ fi
 
 function blob_fixup() {
     case "${1}" in
+        # Flyme allocates TinyXML2 objects using the Android 14 class layout.
+        vendor/bin/poweropt-service|vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|\
+        vendor/lib*/camx.device@*.so|vendor/lib*/camx.provider@*.so|\
+        vendor/lib*/libapengine.so|vendor/lib*/libdpps.so|vendor/lib*/libgamepoweroptfeature.so|\
+        vendor/lib*/liblearningmodule.so|vendor/lib*/libpowercallback.so|vendor/lib*/libpowercore.so|\
+        vendor/lib*/libpsmoptfeature.so|vendor/lib*/libsnapdragoncolor-manager.so|\
+        vendor/lib*/libstandbyfeature.so|vendor/lib*/libsynclight.so|\
+        vendor/lib*/libvendorscenariopoweroptfeature.so|vendor/lib*/libvideooptfeature.so)
+            if grep -aqF 'libtinyxml2.so' "${2}"; then
+                "${PATCHELF_0_17_2}" --replace-needed libtinyxml2.so libtinyxml2-v34.so "${2}"
+            fi
+            ;;
+        vendor/bin/qguard)
+            grep -aqF 'libbase_shim.so' "${2}" || "${PATCHELF_0_17_2}" --add-needed libbase_shim.so "${2}"
+            ;;
+        vendor/lib64/vendor.libdpmframework.so)
+            grep -aqF 'libhidlbase_shim.so' "${2}" || "${PATCHELF_0_17_2}" --add-needed libhidlbase_shim.so "${2}"
+            ;;
         vendor/bin/hw/android.hardware.security.keymint-service-qti|vendor/lib/libqtikeymint.so|vendor/lib64/libqtikeymint.so)
             grep -q "android.hardware.security.rkp-V3-ndk.so" "${2}" || "${PATCHELF_0_17_2}" --add-needed "android.hardware.security.rkp-V3-ndk.so" "${2}"
             ;;

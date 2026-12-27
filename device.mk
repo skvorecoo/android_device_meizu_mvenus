@@ -262,6 +262,9 @@ PRODUCT_PACKAGES += \
     android.hidl.memory.block@1.0.vendor \
     checkpoint_gc \
     libapexsupport.vendor \
+    libbase_shim:64 \
+    libhidlbase_shim:64 \
+    libtinyxml2-v34 \
     libbinderdebug.vendor \
     libexif.vendor \
     libft2.vendor \
