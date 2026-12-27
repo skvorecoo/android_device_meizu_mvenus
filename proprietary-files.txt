@@ -892,7 +892,6 @@ vendor/etc/ssg/ta_config.json
 vendor/etc/ssg/tz_whitelist.json
 vendor/etc/usecaseKvManager.xml
 vendor/etc/vmmgr.conf
-vendor/lib/hw/android.hardware.boot@1.0-impl-1.2-qti.so
 vendor/lib/hw/com.dsi.ant@1.0-impl.so
 vendor/lib/hw/sound_trigger.primary.parrot.so
 vendor/lib/hw/vendor.qti.hardware.alarm@1.0-impl.so
@@ -910,7 +909,6 @@ vendor/lib/libats.so
 vendor/lib/libbase64.so
 vendor/lib/libbitmlengine.so
 vendor/lib/libbitmlenginev2.so
-vendor/lib/libboot_control_qti.so
 vendor/lib/libcacertclient.so
 vendor/lib/libcdfw.so
 vendor/lib/libcdfw_remote_api.so
@@ -1060,7 +1058,6 @@ vendor/lib/vendor.qti.qspmhal@1.0.so
 vendor/lib/vendor.qti.voiceprint@1.0.so
 vendor/lib64/android.hardware.biometrics.common-V1-ndk_platform.so
 vendor/lib64/deviceInfoServiceModuleNr.so
-vendor/lib64/hw/android.hardware.boot@1.0-impl-1.2-qti.so
 vendor/lib64/hw/com.dsi.ant@1.0-impl.so
 vendor/lib64/hw/sound_trigger.primary.parrot.so
 vendor/lib64/hw/vendor.qti.hardware.alarm@1.0-impl.so
@@ -1080,7 +1077,6 @@ vendor/lib64/libats.so
 vendor/lib64/libbase64.so
 vendor/lib64/libbitmlengine.so
 vendor/lib64/libbitmlenginev2.so
-vendor/lib64/libboot_control_qti.so
 vendor/lib64/libcacertclient.so
 vendor/lib64/libcdfw.so
 vendor/lib64/libcdfw_remote_api.so

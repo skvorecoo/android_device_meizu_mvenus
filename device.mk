@@ -254,7 +254,7 @@ PRODUCT_PACKAGES += \
     android.hardware.atrace@1.0.vendor \
     android.hardware.boot@1.0.vendor \
     android.hardware.boot@1.1.vendor \
-    android.hardware.boot@1.2-service \
+    android.hardware.boot-service.qti \
     android.hardware.boot@1.2.vendor \
     android.hardware.common-V2-ndk_platform.vendor \
     android.hardware.light-V1-ndk_platform.vendor \
