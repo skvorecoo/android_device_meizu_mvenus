@@ -5,6 +5,6 @@
 
 PRODUCT_MAKEFILES := $(LOCAL_DIR)/lineage_mvenus.mk
 COMMON_LUNCH_CHOICES := \
-    lineage_mvenus-ap2a-user \
-    lineage_mvenus-ap2a-userdebug \
-    lineage_mvenus-ap2a-eng
+    lineage_mvenus-bp4a-user \
+    lineage_mvenus-bp4a-userdebug \
+    lineage_mvenus-bp4a-eng

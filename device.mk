@@ -8,8 +8,7 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 $(call inherit-product, hardware/qcom-caf/common/common.mk)
 
 PRODUCT_SHIPPING_API_LEVEL := 34
-# GRF API 31 (FCM 6): ap2a forces BOARD_API_LEVEL := 202404, which would make
-# init compute ro.vendor.api_level=34 and fail DeviceManifestTest.ShippingFcmVersion.
+# Preserve the original GRF API 31 (FCM 6) instead of the platform board API.
 PRODUCT_VENDOR_PROPERTY_BLACKLIST += ro.board.api_level
 PRODUCT_CHARACTERISTICS := nosdcard
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
@@ -36,7 +35,6 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/bootctrl \
     hardware/qcom-caf/common/libqti-perfd-client \
     hardware/qcom-caf/common/memtrack \
-    hardware/qcom-caf/thermal \
     vendor/qcom/opensource/usb/etc
 
 # Display
@@ -117,12 +115,15 @@ PRODUCT_PACKAGES += \
     mvenus_wlan_qca6750_mac_symlink \
     mvenus_wlanmdsp_otaupdate_symlink
 
+# The current CAF thermal service is AIDL; Flyme ships the HIDL 2.0 binary.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/android.hardware.thermal@2.0-service.qti-v2.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.thermal@2.0-service.qti-v2.rc
+
 # Select the owners of the CAF init scripts and VINTF fragments so they
 # are included in vendorimage as well as in the target files.
 PRODUCT_PACKAGES += \
     android.hardware.audio.service_64.rc \
     android.hardware.graphics.mapper@4.0-impl-qti-display \
-    android.hardware.thermal@2.0-service.qti-v2 \
     audio.primary.parrot \
     audioadsprpcd \
     init.qti.display_boot.rc \
