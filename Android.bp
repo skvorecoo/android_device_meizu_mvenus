@@ -6,6 +6,17 @@
 soong_namespace {
 }
 
+prebuilt_avb {
+    name: "mvenus_gsi_avb_keys",
+    vendor_ramdisk: true,
+    install_path_skip_first_stage_ramdisk_dir: true,
+    srcs: [
+        "rootdir/avb/q-gsi.avbpubkey",
+        "rootdir/avb/r-gsi.avbpubkey",
+        "rootdir/avb/s-gsi.avbpubkey",
+    ],
+}
+
 install_symlink {
     name: "mvenus_adreno_egl_lib_symlink",
     vendor: true,
