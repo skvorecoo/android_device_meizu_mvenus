@@ -4,6 +4,9 @@
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
+    <!-- UDFPS icon sizing: 25400 microns per inch / 452.191 horizontal dpi. -->
+    <item name="pixel_pitch" format="float" type="dimen">56.17</item>
+
     <!-- Extra start padding for rounded screen corners -->
     <dimen name="status_bar_padding_start">12dp</dimen>
 </resources>
