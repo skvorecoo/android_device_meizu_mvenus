@@ -79,20 +79,17 @@
             <point><value>100000</value><nits>2.42</nits></point>
         </luxToMinimumNitsMap>
     </evenDimmer>
-    <!-- Ambient-light brightness curve for hardware AOD (AUTO_BRIGHTNESS_MODE_DOZE).
-         Second values are HAL backlight levels mapped through evenDimmer. -->
+    <!-- Two-level ambient-light curve for hardware AOD (AUTO_BRIGHTNESS_MODE_DOZE),
+         matching ILI7838E LP1 aod_light_mode levels: dark (~10 nit, 0x0198=408)
+         and bright (~48 nit, 0x034f=847). -->
     <autoBrightness enabled="true">
         <luxToBrightnessMapping>
             <mode>doze</mode>
             <map>
                 <point><first>0</first><second>0.100000</second></point>
-                <point><first>5</first><second>0.107596</second></point>
-                <point><first>30</first><second>0.125000</second></point>
-                <point><first>100</first><second>0.165975</second></point>
-                <point><first>500</first><second>0.212140</second></point>
-                <point><first>2000</first><second>0.275159</second></point>
-                <point><first>10000</first><second>0.367733</second></point>
-                <point><first>40000</first><second>0.434172</second></point>
+                <point><first>50</first><second>0.100000</second></point>
+                <point><first>100</first><second>0.207000</second></point>
+                <point><first>40000</first><second>0.207000</second></point>
             </map>
         </luxToBrightnessMapping>
     </autoBrightness>
