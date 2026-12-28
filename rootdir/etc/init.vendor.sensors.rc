@@ -29,6 +29,12 @@
 # ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 #
 
+# The Flyme diagnostic copy helper has no source files on mvenus.
+service vendor.sensors.qti /vendor/bin/sensors.qti
+    class core
+    user system
+    group system
+
 on early-boot
 
     chown system system /mnt/vendor/persist/sensors

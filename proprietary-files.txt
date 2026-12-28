@@ -2585,14 +2585,12 @@ vendor/lib64/vendor.qti.hardware.qseecom@1.0.so
 # Proprietary vendor files - Sensors
 vendor/bin/hw/vendor.meizu.sensor_aux@1.0-service
 vendor/bin/hw/vendor.qti.hardware.sensorscalibrate@1.0-service
-vendor/bin/init.qcom.sensors.sh
 vendor/bin/sensorcali
 vendor/bin/sensors-qesdk
 vendor/bin/sensors.qti
 vendor/etc/init/vendor.meizu.sensor_aux@1.0-default-service.rc
 vendor/etc/init/vendor.qti.hardware.sensorscalibrate@1.0-service.rc
 vendor/etc/init/vendor.sensors.qesdk.rc
-vendor/etc/init/vendor.sensors.qti.rc
 vendor/etc/init/vendor.sensors.sscrpcd.rc
 vendor/etc/permissions/sku_parrot/android.hardware.sensor.accelerometer.xml
 vendor/etc/permissions/sku_parrot/android.hardware.sensor.gyroscope.xml
