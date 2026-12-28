@@ -99,6 +99,7 @@
     <!-- Doze / AOD polish -->
     <bool name="config_dozeAfterScreenOffByDefault">false</bool>
     <bool name="config_allowAutoBrightnessWhileDozing">true</bool>
+    <bool name="config_allowNormalBrightnessForDozePolicy">true</bool>
     <bool name="config_displayBrightnessBucketsInDoze">true</bool>
     <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.011</item>
     <bool name="config_dozePulsePickup">true</bool>
