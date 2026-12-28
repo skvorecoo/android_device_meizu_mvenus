@@ -437,9 +437,9 @@ vendor/lib64/libanc_hdr.so
 vendor/lib64/libanc_hdr_adapter_AncSuperNight_Back.so
 vendor/lib64/libanc_hdr_adapter_AncSuperNight_Front.so
 vendor/lib64/libancbase-beauty.so
-vendor/lib64/libcamera2ndk_vendor.so
 vendor/lib64/libcamera_nn_stub.so
 vendor/lib64/libcamerapostproc.so
+vendor/lib64/libcamera2ndk_vendor.so
 vendor/lib64/libcamxcommonutils.so
 vendor/lib64/libcamxexternalformatutils.so
 vendor/lib64/libcamxfacialfeatures.so
@@ -683,7 +683,6 @@ vendor/lib64/libthreadutils.so
 vendor/lib64/libtime_genoff.so
 vendor/lib64/libtinyxml2_1.so
 vendor/lib64/libvibrator.so
-vendor/lib64/libvmmem.so
 vendor/lib64/libwa_rtdof.so
 vendor/lib64/libwms.so
 vendor/lib64/libwqe.so
@@ -1349,7 +1348,6 @@ vendor/etc/pwr/StandbyFeature.xml
 vendor/etc/pwr/VendorScenarioPowerOptFeature.xml
 vendor/etc/vintf/manifest/vendor.qti.hardware.power.powermodule.xml
 vendor/etc/vintf/manifest/vendor.qti.memory.pasrmanager@1.0-service.xml
-vendor/lib64/android.hardware.power-V1-ndk_platform.so
 vendor/lib64/hw/vendor.qti.esepowermanager@1.1-impl.so
 vendor/lib64/hw/vendor.qti.memory.pasrmanager@1.0-impl.so
 vendor/lib64/libadaptlaunch.so

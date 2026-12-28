@@ -276,6 +276,7 @@ PRODUCT_PACKAGES += \
     libbase_shim:64 \
     libhidlbase_shim:64 \
     libtinyxml2-v34 \
+    android.hardware.power-V1-ndk_platform.vendor \
     libbinderdebug.vendor \
     libexif.vendor \
     libft2.vendor \
