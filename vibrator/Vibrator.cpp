@@ -53,15 +53,13 @@ constexpr int16_t kLightMagnitude = 0x3fff;
 constexpr int16_t kMediumMagnitude = 0x5fff;
 constexpr int16_t kStrongMagnitude = 0x7fff;
 
-// FlymeVibratorHelper uses these mBack tap/press gains for Soft/Default/Strong.
+// Stock Flyme mBack tap/press gains for Light/Medium/Strong.
 constexpr int32_t kSysfsGainLight = 65;
 constexpr int32_t kSysfsGainMedium = 95;
 constexpr int32_t kSysfsGainStrong = 128;
 
-// Lighter gain tier for TICK / TEXTURE_TICK using 30200 (RAM seq 2)
-constexpr int32_t kSysfsTickGainLight = 32;
-constexpr int32_t kSysfsTickGainMedium = 54;
-constexpr int32_t kSysfsTickGainStrong = 96;
+// Lighter gain tier for LIGHT TICK / TEXTURE_TICK using 30200 (RAM seq 2)
+constexpr int32_t kSysfsTickGainLight = 36;
 
 static inline bool testBit(int bit, const uint8_t* array) {
     return (array[bit / 8] & (1 << (bit % 8))) != 0;
@@ -145,14 +143,26 @@ bool playRam(int32_t effectId, int32_t gain) {
            writeSysfs(kActivatePath, "1");
 }
 
-// Flyme maps 21000 and 30800 to RAM 3 at fixed gain 128. Use RAM 2
-// for softer clicks and ramps, where the driver honors the requested gain.
-constexpr int32_t kSharp = 21000;
-constexpr int32_t kAdjustable = 30200;
-constexpr int32_t kClickMs = 10;
-constexpr int32_t kTickMs = 6;
-constexpr int32_t kHeavyMs = 30;
-constexpr int32_t kDoubleGapMs = 75;
+// Stock Flyme FS3001 hardware RAM waveforms (12 kHz fs3001_haptic.bin).
+// With bypass_system_gain=1, haptic.ko honors sysfs gain for 30200 (RAM #2)
+// and 30201 (RAM #1); 21000 (RAM #3), 22500 (RAM #4), and 31003 (HW double
+// pulse of RAM #1) play at fixed gain 128.
+constexpr int32_t kRamHeavy = 30201;
+constexpr int32_t kRamClick = 30200;
+constexpr int32_t kRamTick = 21000;
+constexpr int32_t kRamPop = 22500;
+constexpr int32_t kRamSliderTick = 22560;
+constexpr int32_t kRamDoubleClick = 31003;
+constexpr int32_t kHeavyMs = 38;
+constexpr int32_t kClickMs = 28;
+// Report 6 ms for LOW_TICK so SliderHapticFeedbackProvider throttles the
+// volume slider to 6 * 4 = 24 ms (matching stock Flyme VolumePanel's ~25 ms
+// cadence) and brightness to 30 ms, while compose() plays the full 17 ms pulse.
+constexpr int32_t kLowTickReportedMs = 6;
+constexpr int32_t kTickMs = 19;
+constexpr int32_t kPopMs = 17;
+constexpr int32_t kDoubleClickHwMs = 77;
+constexpr int32_t kDoubleGapMs = 70;
 
 struct PrimitivePattern {
     CompositePrimitive id;
@@ -165,13 +175,13 @@ struct PrimitivePattern {
 
 const PrimitivePattern kPatterns[] = {
         {CompositePrimitive::NOOP, 0, 0, {}},
-        {CompositePrimitive::CLICK, kSharp, kClickMs, {128}},
-        {CompositePrimitive::THUD, kAdjustable, kHeavyMs, {128}},
-        {CompositePrimitive::QUICK_RISE, 30200, 18, {40, 72, 112}},
-        {CompositePrimitive::SLOW_RISE, 30200, 24, {32, 44, 58, 76, 96, 116}},
-        {CompositePrimitive::QUICK_FALL, 30200, 18, {112, 72, 40}},
-        {CompositePrimitive::LIGHT_TICK, kSharp, kTickMs, {96}},
-        {CompositePrimitive::LOW_TICK, kSharp, 10, {95}},
+        {CompositePrimitive::CLICK, kRamClick, kClickMs, {128}},
+        {CompositePrimitive::THUD, kRamHeavy, kHeavyMs, {128}},
+        {CompositePrimitive::QUICK_RISE, kRamClick, kClickMs, {40, 76, 118}},
+        {CompositePrimitive::SLOW_RISE, kRamClick, 30, {32, 46, 62, 80, 100, 120}},
+        {CompositePrimitive::QUICK_FALL, kRamClick, kClickMs, {118, 76, 40}},
+        {CompositePrimitive::LIGHT_TICK, kRamTick, kTickMs, {96}},
+        {CompositePrimitive::LOW_TICK, kRamSliderTick, kPopMs, {128}},
 };
 
 const PrimitivePattern* findPattern(CompositePrimitive id) {
@@ -264,9 +274,7 @@ class CallbackTimer {
                     // Serialize writes with cancel() so off() cannot be followed
                     // by a late pulse from the cancelled composition.
                     const auto& pulse = mPulses[mNext++];
-                    if (pulse.effectId == 0) {
-                        writeSysfs(kActivatePath, "0");
-                    } else if (!playRam(pulse.effectId, pulse.gain)) {
+                    if (!playRam(pulse.effectId, pulse.gain)) {
                         mPulses.clear();
                         mDeadline = std::chrono::steady_clock::now();
                     }
@@ -302,25 +310,28 @@ class CallbackTimer {
 // Map Android predefined effects to stock Flyme FS3001 hardware RAM waveforms (mz_id).
 bool mapEffect(Effect effect, int32_t* mzEffectId, int32_t* durationMs, bool* isTick) {
     *isTick = false;
-    *mzEffectId = kSharp;
     switch (effect) {
         case Effect::TEXTURE_TICK:
         case Effect::TICK:
+            *mzEffectId = kRamTick;
             *durationMs = kTickMs;
             *isTick = true;
             return true;
         case Effect::POP:
-            *durationMs = 15;
+            *mzEffectId = kRamPop;
+            *durationMs = kPopMs;
             return true;
         case Effect::CLICK:
+            *mzEffectId = kRamClick;
             *durationMs = kClickMs;
             return true;
         case Effect::DOUBLE_CLICK:
-            *durationMs = 2 * kClickMs + kDoubleGapMs;
+            *mzEffectId = kRamDoubleClick;
+            *durationMs = kDoubleClickHwMs;
             return true;
         case Effect::THUD:
         case Effect::HEAVY_CLICK:
-            *mzEffectId = kAdjustable;
+            *mzEffectId = kRamHeavy;
             *durationMs = kHeavyMs;
             return true;
         default:
@@ -423,21 +434,35 @@ class Vibrator : public BnVibrator {
         }
 
         int16_t mag = kStrongMagnitude;
-        int32_t sysfsGain = isTick ? kSysfsTickGainStrong : kSysfsGainStrong;
+        int32_t sysfsGain = kSysfsGainStrong;
+        bool softDoubleClick = false;
         switch (strength) {
             case EffectStrength::LIGHT:
-                mzEffectId = kAdjustable;
                 mag = kLightMagnitude;
-                sysfsGain = isTick ? kSysfsTickGainLight : kSysfsGainLight;
+                if (isTick) {
+                    mzEffectId = kRamClick;
+                    durationMs = kClickMs;
+                    sysfsGain = kSysfsTickGainLight;
+                } else if (effect == Effect::POP) {
+                    mzEffectId = kRamClick;
+                    durationMs = kClickMs;
+                    sysfsGain = kSysfsGainLight;
+                } else if (effect == Effect::DOUBLE_CLICK) {
+                    softDoubleClick = true;
+                    mzEffectId = kRamClick;
+                    durationMs = 2 * kClickMs + kDoubleGapMs;
+                    sysfsGain = kSysfsGainLight;
+                } else {
+                    sysfsGain = kSysfsGainLight;
+                }
                 break;
             case EffectStrength::MEDIUM:
                 mag = kMediumMagnitude;
-                sysfsGain = mzEffectId == kAdjustable ? kSysfsGainStrong
-                                                      : (isTick ? kSysfsTickGainMedium : kSysfsGainMedium);
+                sysfsGain = kSysfsGainMedium;
                 break;
             case EffectStrength::STRONG:
                 mag = kStrongMagnitude;
-                sysfsGain = isTick ? kSysfsTickGainStrong : kSysfsGainStrong;
+                sysfsGain = kSysfsGainStrong;
                 break;
             default:
                 return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
@@ -468,14 +493,10 @@ class Vibrator : public BnVibrator {
 
         const auto start = std::chrono::steady_clock::now();
         const auto end = start + std::chrono::milliseconds(durationMs);
-        if (ram) {
+        if (ram && softDoubleClick) {
             std::vector<Pulse> pulses;
-            if (effect == Effect::DOUBLE_CLICK) {
-                pulses.push_back({start + std::chrono::milliseconds(kClickMs), 0, 0});
-                pulses.push_back({start + std::chrono::milliseconds(kClickMs + kDoubleGapMs),
-                                  mzEffectId, sysfsGain});
-            }
-            pulses.push_back({end, 0, 0});
+            pulses.push_back({start + std::chrono::milliseconds(kClickMs + kDoubleGapMs),
+                              mzEffectId, sysfsGain});
             mTimer.schedule(end, callback, std::move(pulses));
         } else if (callback) {
             mTimer.schedule(end, callback);
@@ -540,7 +561,9 @@ class Vibrator : public BnVibrator {
     ndk::ScopedAStatus getPrimitiveDuration(CompositePrimitive primitive, int32_t* result) override {
         const auto* pattern = findPattern(primitive);
         if (!pattern) return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
-        *result = pattern->durationMs();
+        *result = (primitive == CompositePrimitive::LOW_TICK)
+                          ? kLowTickReportedMs
+                          : pattern->durationMs();
         return ndk::ScopedAStatus::ok();
     }
 
@@ -551,36 +574,45 @@ class Vibrator : public BnVibrator {
         }
         std::vector<Pulse> pulses;
         auto cursor = std::chrono::steady_clock::now();
-        bool active = false;
-        for (const auto& effect : composite) {
+        for (size_t i = 0; i < composite.size(); ++i) {
+            const auto& effect = composite[i];
             const auto* pattern = findPattern(effect.primitive);
             if (!pattern) return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
             if (effect.delayMs < 0 || effect.delayMs > kCompositionDelayMaxMs ||
                 !(effect.scale >= 0.0f && effect.scale <= 1.0f)) {
                 return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
             }
-            if (effect.delayMs > 0 && active) {
-                pulses.push_back({cursor, 0, 0});
-                active = false;
-            }
             cursor += std::chrono::milliseconds(effect.delayMs);
+            float scale = effect.scale;
+            if (effect.primitive == CompositePrimitive::LOW_TICK) {
+                // SystemUI emits back-to-back LOW_TICK bursts for slider drag texture.
+                // Collapse consecutive delay=0 entries into one gentle click pulse.
+                while (i + 1 < composite.size() &&
+                       composite[i + 1].primitive == CompositePrimitive::LOW_TICK &&
+                       composite[i + 1].delayMs == 0) {
+                    const auto& next = composite[i + 1];
+                    if (!(next.scale >= 0.0f && next.scale <= 1.0f)) {
+                        return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+                    }
+                    scale = std::max(scale, next.scale);
+                    ++i;
+                }
+            }
+            const bool isLowTick = effect.primitive == CompositePrimitive::LOW_TICK;
             for (int32_t peak : pattern->gains) {
                 // AIDL scale zero means the weakest perceptible pulse.
-                constexpr int32_t minGain = 24;
-                const int32_t gain = minGain + std::lround((peak - minGain) * effect.scale);
-                // SystemUI sends very small nonzero scales for slider texture.
-                // Keep those sharp, but honor the minimum at scale zero.
-                const bool soft = effect.primitive == CompositePrimitive::LOW_TICK
-                                          ? effect.scale == 0.0f
-                                          : effect.scale < 0.6f;
-                const int32_t id = pattern->effectId == kSharp && soft
-                                           ? kAdjustable : pattern->effectId;
+                // LOW_TICK uses fixed-gain 22500 (17 ms crisp pop) regardless of slider scale.
+                const int32_t gain = isLowTick ? peak : (24 + std::lround((peak - 24) * scale));
+                // Fixed-gain RAM IDs (21000/22500) ignore sysfs gain; use 30200 below 0.6
+                // except for LOW_TICK which intentionally stays crisp on low slider scales.
+                const bool fixedGain =
+                        pattern->effectId == kRamTick || pattern->effectId == kRamPop;
+                const int32_t id = (!isLowTick && fixedGain && scale < 0.6f)
+                                           ? kRamClick : pattern->effectId;
                 pulses.push_back({cursor, id, gain});
                 cursor += std::chrono::milliseconds(pattern->stepMs);
-                active = true;
             }
         }
-        if (active) pulses.push_back({cursor, 0, 0});
         mTimer.cancel(true);
         {
             std::lock_guard<std::mutex> lock(mLock);

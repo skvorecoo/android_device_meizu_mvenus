@@ -8,21 +8,21 @@
     <bool name="config_showNavigationBar">true</bool>
     <bool name="config_hotswapCapable">true</bool>
 
-    <!-- Leave room above medium intensity when scaling default-amplitude notification pulses. -->
-    <integer name="config_defaultVibrationAmplitude">128</integer>
+    <!-- Align default amplitude with Flyme gain levels under 0.71 / 1.0 / 1.4 scaling. -->
+    <integer name="config_defaultVibrationAmplitude">180</integer>
 
-    <!-- Two short pulses for notifications, including sound-only channels in vibrate mode. -->
+    <!-- Two short pulses matching stock Flyme rtp_defsim_ring.bin cadence. -->
     <integer-array name="config_defaultNotificationVibePattern">
         <item>0</item>
-        <item>55</item>
-        <item>150</item>
-        <item>55</item>
+        <item>45</item>
+        <item>125</item>
+        <item>45</item>
     </integer-array>
     <integer-array name="config_notificationFallbackVibePattern">
         <item>0</item>
-        <item>55</item>
-        <item>150</item>
-        <item>55</item>
+        <item>45</item>
+        <item>125</item>
+        <item>45</item>
     </integer-array>
 
     <!-- A zero default lets the peak rate act as the default. -->
