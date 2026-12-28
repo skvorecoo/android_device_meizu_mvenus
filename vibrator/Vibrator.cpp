@@ -576,8 +576,15 @@ class Vibrator : public BnVibrator {
             const bool isLowTick = effect.primitive == CompositePrimitive::LOW_TICK;
             for (int32_t peak : pattern->gains) {
                 // AIDL scale zero means the weakest perceptible pulse.
-                // LOW_TICK stays crisp at full gain regardless of slider scale.
-                const int32_t gain = isLowTick ? peak : (24 + std::lround((peak - 24) * scale));
+                // Android 16 slider haptics send LOW_TICK in a narrow ~0.08..0.35
+                // band; stretch it across the perceptible gain range (30..128).
+                int32_t gain;
+                if (isLowTick) {
+                    const float norm = std::clamp((scale - 0.08f) / 0.27f, 0.0f, 1.0f);
+                    gain = 30 + std::lround((peak - 30) * norm);
+                } else {
+                    gain = 24 + std::lround((peak - 24) * scale);
+                }
                 pulses.push_back({cursor, pattern->effectId, gain});
                 cursor += std::chrono::milliseconds(pattern->stepMs);
             }
