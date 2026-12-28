@@ -128,9 +128,16 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.demura-service
 
-# Flyme provides both ABIs of the complete PAL/AGM stack. Avoid generating
-# competing CAF install rules for the same vendor paths.
-PRODUCT_SOURCE_ROOT_DIRS += -hardware/qcom-caf/sm8450/audio
+# Both audio services are 64-bit. Retain the matching Flyme stack for
+# legacy 32-bit consumers and use the HIDL-compatible codec bundle.
+$(call soong_config_set,android_hardware_audio,run_64bit,true)
+PRODUCT_SOURCE_ROOT_DIRS += -hardware/qcom-caf/sm8450/audio/pal/plugins/codecs
+
+PRODUCT_PACKAGES += \
+    audio.primary.parrot \
+    libagm \
+    libar-pal \
+    lib_bt_bundle_mvenus
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/android.hardware.audio.service_64.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.audio.service_64.rc \
@@ -541,8 +548,9 @@ PRODUCT_PRODUCT_PROPERTIES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/audio/audio_policy_volumes.xml:$(TARGET_COPY_OUT_ODM)/etc/audio/audio_policy_volumes.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml \
-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_parrot/audio_policy_configuration.xml \
-    $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_parrot_qssi/audio_policy_configuration.xml
+    $(foreach sku,parrot parrot_qssi, \
+        $(LOCAL_PATH)/configs/audio/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_$(sku)/audio_policy_configuration.xml \
+        $(LOCAL_PATH)/configs/audio/audio_policy_configuration_a2dp_offload_disabled.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio/sku_$(sku)/audio_policy_configuration_a2dp_offload_disabled.xml)
 
 # Runtime resource overlays
 PRODUCT_PACKAGES += \

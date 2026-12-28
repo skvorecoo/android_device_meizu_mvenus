@@ -1,0 +1,18 @@
+// CAF PAL plugins/codecs, c6f8e48dd5de9b4ed07b697ec4e7329e98d42e69.
+// The rest of CAF audio is excluded while Flyme PAL and AGM own those paths.
+cc_library_shared {
+    name: "lib_bt_bundle_mvenus",
+    stem: "lib_bt_bundle",
+    vendor: true,
+    compile_multilib: "both",
+    srcs: ["bt_base.c", "bt_bundle.c"],
+    cflags: ["-fvisibility=hidden"],
+    include_dirs: [
+        "hardware/qcom-caf/sm8450/audio/graphservices/ar_osal/api",
+        "hardware/qcom-caf/sm8450/audio/graphservices/spf/api",
+        "hardware/qcom-caf/sm8450/audio/graphservices/spf/api/apm",
+        "hardware/qcom-caf/sm8450/audio/graphservices/spf/api/ar_utils",
+        "hardware/qcom-caf/sm8450/audio/graphservices/spf/api/modules",
+    ],
+    shared_libs: ["liblog"],
+}

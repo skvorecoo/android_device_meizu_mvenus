@@ -114,7 +114,6 @@ BOARD_SYSTEM_EXTIMAGE_FILE_SYSTEM_TYPE := ext4
 # VINTF
 DEVICE_MANIFEST_FILE := \
     $(DEVICE_PATH)/configs/vintf/manifest.xml \
-    $(DEVICE_PATH)/configs/vintf/manifest_non_qmaa.xml \
     $(DEVICE_PATH)/configs/vintf/manifest_non_qmaa_extn.xml \
     $(DEVICE_PATH)/configs/vintf/android.hardware.thermal@2.0-service.qti.xml
 DEVICE_MATRIX_FILE := hardware/qcom-caf/common/compatibility_matrix.xml
