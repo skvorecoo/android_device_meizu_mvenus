@@ -82,6 +82,10 @@ function blob_fixup() {
         vendor/etc/qcril_database/qcrilNr.db)
             sqlite3 "${2}" "UPDATE qcril_properties_table SET def_val='0', value='0' WHERE property='persist.vendor.radio.poweron_opt';"
             ;;
+        vendor/bin/init.kernel.post_boot.sh)
+            # Always configure the standard GKI zram device, even after a Flyme upgrade.
+            sed -i '/^[[:space:]]*#setup_smart_zram$/,/^[[:space:]]*fi$/d' "${2}"
+            ;;
         vendor/bin/vendor_modprobe.sh)
             sed -i 's/^exit 1$/setprop vendor.all.modules.ready 1\nexit 0/' "${2}"
             ;;

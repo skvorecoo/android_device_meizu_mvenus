@@ -843,7 +843,6 @@ vendor/bin/qttestservice
 vendor/bin/qwes_cli
 vendor/bin/shsusrd
 vendor/bin/simlabel_check
-vendor/bin/smartzram_tool
 vendor/bin/spectraltool
 vendor/bin/sscrpcd
 vendor/bin/ssgqmigd
@@ -1858,7 +1857,6 @@ vendor/bin/init.kernel.post_boot-parrot.sh
 vendor/bin/init.kernel.post_boot-ravelin.sh
 vendor/bin/init.kernel.post_boot.sh
 vendor/bin/init.mdm.sh
-vendor/bin/init.meizu.smart_zram.sh
 vendor/bin/init.qcom.class_core.sh
 vendor/bin/init.qcom.coex.sh
 vendor/bin/init.qcom.early_boot.sh
@@ -1883,7 +1881,6 @@ vendor/etc/init/dataqti.rc
 vendor/etc/init/hw/init.qcom.factory.rc
 vendor/etc/init/hw/init.qti.ufs.rc
 vendor/etc/init/init.embmssl_server.rc
-vendor/etc/init/init.meizu.smart_zram.rc
 vendor/etc/init/init.qdmastats.rc
 vendor/etc/init/init.qti.fm.rc
 vendor/etc/init/init.qti.qcv.rc
