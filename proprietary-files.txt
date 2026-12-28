@@ -4,7 +4,6 @@ odm/etc/audio/default_volume_tables.xml
 odm/etc/ueventd.rc
 
 # Proprietary vendor files - Audio
-vendor/bin/hw/vendor.qti.hardware.AGMIPC@1.0-service
 vendor/bin/hw/vendor.qti.media.c2audio@1.0-service
 vendor/etc/a2dp_audio_policy_configuration.xml
 vendor/etc/acdbdata/IDP_UPD/IDP_UPD_acdb_cal.acdb
@@ -93,26 +92,16 @@ vendor/lib64/hw/vendor.qti.hardware.bluetooth_audio@2.0-impl.so
 vendor/lib64/hw/vendor.qti.hardware.bluetooth_audio@2.1-impl.so
 vendor/lib64/lib_bt_aptx.so
 vendor/lib64/lib_bt_ble.so
-vendor/lib64/libagm_compress_plugin.so
-vendor/lib64/libagm_mixer_plugin.so
-vendor/lib64/libagm_pcm_plugin.so
-vendor/lib64/libagmclient.so
 vendor/lib64/libagmmixer.so
-vendor/lib64/libar-acdb.so
-vendor/lib64/libar-gpr.so
-vendor/lib64/libar-gsl.so
 vendor/lib64/libaudio_log_utils.so
-vendor/lib64/libbatterylistener.so
 vendor/lib64/libbluetooth_audio_session_qti.so
 vendor/lib64/libbluetooth_audio_session_qti_2_1.so
 vendor/lib64/libcapiv2svacnnvendor.so
 vendor/lib64/libcapiv2svarnnvendor.so
 vendor/lib64/libcapiv2uvvendor.so
 vendor/lib64/libdsd2pcm.so
-vendor/lib64/libfmpal.so
 vendor/lib64/liblistensoundmodel2vendor.so
 vendor/lib64/libpal_net_if.so
-vendor/lib64/libpalclient.so
 vendor/lib64/libqc2audio_base.so
 vendor/lib64/libqc2audio_basecodec.so
 vendor/lib64/libqc2audio_core.so
@@ -122,20 +111,11 @@ vendor/lib64/libqc2audio_platform.so
 vendor/lib64/libqc2audio_swaudiocodec.so
 vendor/lib64/libqc2audio_utils.so
 vendor/lib64/libqtigefar.so
-vendor/lib64/libsndcardparser.so
 vendor/lib64/soundfx/libasphere.so
 vendor/lib64/soundfx/libbassboostMz.so
 vendor/lib64/soundfx/libequalizerMz.so
 vendor/lib64/soundfx/liblivemusicMz.so
-vendor/lib64/soundfx/libqcompostprocbundle.so
-vendor/lib64/soundfx/libqcomvisualizer.so
-vendor/lib64/soundfx/libqcomvoiceprocessing.so
 vendor/lib64/soundfx/libvirtualizerMz.so
-vendor/lib64/soundfx/libvolumelistener.so
-vendor/lib64/vendor.qti.hardware.AGMIPC@1.0-impl.so
-vendor/lib64/vendor.qti.hardware.AGMIPC@1.0.so
-vendor/lib64/vendor.qti.hardware.pal@1.0-impl.so
-vendor/lib64/vendor.qti.hardware.pal@1.0.so
 
 # Proprietary vendor files - Bluetooth
 vendor/bin/hw/android.hardware.bluetooth@1.0-service-qti
@@ -614,7 +594,6 @@ vendor/lib64/libGPreqcancel_svc.so
 vendor/lib64/libadm.so
 vendor/lib64/libapengine.so
 vendor/lib64/libappclassifier.so
-vendor/lib64/libats.so
 vendor/lib64/libbase64.so
 vendor/lib64/libbitmlengine.so
 vendor/lib64/libbitmlenginev2.so
@@ -647,8 +626,6 @@ vendor/lib64/libkcl.so
 vendor/lib64/libkernelmanager.so
 vendor/lib64/libloadalgo_stub.so
 vendor/lib64/liblqe.so
-vendor/lib64/liblx-ar_util.so
-vendor/lib64/liblx-osal.so
 vendor/lib64/libmasc.so
 vendor/lib64/libmcs.so
 vendor/lib64/libmctfengine_stub.so
@@ -759,7 +736,6 @@ vendor/lib64/vendor.qti.voiceprint@1.0.so
 
 # Proprietary vendor files - DSP
 vendor/bin/adsprpcd
-vendor/bin/audioadsprpcd
 vendor/bin/cdsprpcd
 vendor/bin/dspservice
 vendor/bin/pd-mapper
