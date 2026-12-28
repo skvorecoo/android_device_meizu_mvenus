@@ -97,8 +97,12 @@
     <bool name="config_ignoreUdfpsVote">true</bool>
 
     <!-- Doze / AOD polish -->
-    <bool name="config_dozeAfterScreenOffByDefault">true</bool>
+    <bool name="config_dozeAfterScreenOffByDefault">false</bool>
+    <bool name="config_allowAutoBrightnessWhileDozing">true</bool>
+    <bool name="config_displayBrightnessBucketsInDoze">true</bool>
+    <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.011</item>
     <bool name="config_dozePulsePickup">true</bool>
+    <string name="config_dozeDoubleTapSensorType" translatable="false">org.lineageos.sensor.double_tap</string>
     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.lineageos.sensor.udfps.long_press</string>
     <bool name="config_screen_off_udfps_enabled">true</bool>
     <bool name="config_screen_off_udfps_default_on">true</bool>

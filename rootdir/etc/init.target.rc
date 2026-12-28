@@ -139,8 +139,12 @@ on boot
     chmod 0660 /sys/class/leds/vibrator/gain
     #-Bug-M2431-1363180  wangbinghe.wt, MODIFY, 20240708, fix some effect not work
     #+T82431AA1-flyme-#1352129,huangxinglue.wt,add,20240624,add gesture control permission
-    chown system system /sys/class/meizu/tp/gesture_control
-    chmod 0660 /sys/class/meizu/tp/gesture_control
+    chown system system /sys/devices/platform/main_touch.0/gesture/double_en
+    chown system system /sys/devices/platform/main_touch.0/gesture/single_en
+    chown system system /sys/devices/platform/main_touch.0/gesture/fod_en
+    chmod 0660 /sys/devices/platform/main_touch.0/gesture/double_en
+    chmod 0660 /sys/devices/platform/main_touch.0/gesture/single_en
+    chmod 0660 /sys/devices/platform/main_touch.0/gesture/fod_en
     #-T82431AA1-flyme-#1352129,huangxinglue.wt,add,20240624,add gesture control permission
     #+T82431AA1-flyme-#1362586,huangxinglue.wt,add,20240624,add gesture control permission
     chown system system /sys/kernel/display_drivers/aod_light_mode

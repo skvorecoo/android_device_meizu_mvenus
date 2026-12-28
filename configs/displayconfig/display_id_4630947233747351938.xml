@@ -22,6 +22,17 @@
             <timeMinSecs>60</timeMinSecs>
         </timing>
         <allowInLowPowerMode>false</allowInLowPowerMode>
+        <minimumHdrPercentOfScreen>0</minimumHdrPercentOfScreen>
+        <sdrHdrRatioMap>
+            <point>
+                <sdrNits>2.42</sdrNits>
+                <hdrRatio>1.83</hdrRatio>
+            </point>
+            <point>
+                <sdrNits>900.00</sdrNits>
+                <hdrRatio>1.83</hdrRatio>
+            </point>
+        </sdrHdrRatioMap>
     </highBrightnessMode>
     <!-- The base map alone rescales manual brightness linearly. Use the
          three-axis map for manual and automatic brightness, with no software
@@ -68,4 +79,21 @@
             <point><value>100000</value><nits>2.42</nits></point>
         </luxToMinimumNitsMap>
     </evenDimmer>
+    <!-- Ambient-light brightness curve for hardware AOD (AUTO_BRIGHTNESS_MODE_DOZE).
+         Second values are HAL backlight levels mapped through evenDimmer. -->
+    <autoBrightness enabled="true">
+        <luxToBrightnessMapping>
+            <mode>doze</mode>
+            <map>
+                <point><first>0</first><second>0.100000</second></point>
+                <point><first>5</first><second>0.107596</second></point>
+                <point><first>30</first><second>0.125000</second></point>
+                <point><first>100</first><second>0.165975</second></point>
+                <point><first>500</first><second>0.212140</second></point>
+                <point><first>2000</first><second>0.275159</second></point>
+                <point><first>10000</first><second>0.367733</second></point>
+                <point><first>40000</first><second>0.434172</second></point>
+            </map>
+        </luxToBrightnessMapping>
+    </autoBrightness>
 </displayConfiguration>

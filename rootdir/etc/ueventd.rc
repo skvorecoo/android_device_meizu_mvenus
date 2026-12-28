@@ -352,6 +352,9 @@ subsystem mem_buf_vm
 /dev/qbt*                 0660   system     system
 /sys/class/fts/touch_aoi aoi_set 0660 root system
 /sys/class/fts/touch_aoi power_set 0660 root system
+/sys/devices/platform/main_touch.0 gesture/double_en 0660 system system
+/sys/devices/platform/main_touch.0 gesture/single_en 0660 system system
+/sys/devices/platform/main_touch.0 gesture/fod_en    0660 system system
 
 #ImproveTouch device
 /dev/hbtp_input           0660   system     system

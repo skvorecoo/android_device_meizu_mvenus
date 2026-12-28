@@ -6,4 +6,12 @@
 <resources>
     <!-- Cap screen recorder at 60 FPS (encoder limit at full resolution) -->
     <integer name="config_screenRecorderMaxFramerate">60</integer>
+
+    <!-- Hardware low-power AOD (ILI7838E LP1 / STATE_DOZE with aod_light_mode) -->
+    <bool name="doze_display_state_supported">true</bool>
+    <!-- Prevent 60->144->60 Hz DSI mode switches while entering LP1 Idle Mode -->
+    <integer name="config_keyguardMaxRefreshRate">60</integer>
+
+    <!-- Guard double-tap wake with proximity sensor to prevent pocket wakes -->
+    <bool name="doze_double_tap_proximity_check">true</bool>
 </resources>
