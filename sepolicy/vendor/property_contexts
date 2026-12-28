@@ -1,1 +1,2 @@
 odm.ril. u:object_r:vendor_odm_ril_prop:s0
+persist.vendor.sys.meizu.vendor u:object_r:vendor_mvenus_fp_prop:s0 exact string

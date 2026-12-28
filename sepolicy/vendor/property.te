@@ -1,1 +1,2 @@
 vendor_restricted_prop(vendor_odm_ril_prop)
+vendor_internal_prop(vendor_mvenus_fp_prop)

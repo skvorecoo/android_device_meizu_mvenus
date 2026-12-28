@@ -18,3 +18,4 @@ Battery | Non-removable, 6000 mAh
 Display | 6.78″, 144Hz, 2780x1264 (450 ppi)
 Rear camera | 108MP wide angle, 2MP macro
 Front camera | 8MP in-display
+
