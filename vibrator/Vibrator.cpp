@@ -144,9 +144,8 @@ bool playRam(int32_t effectId, int32_t gain) {
 }
 
 // Stock Flyme FS3001 hardware RAM waveforms (12 kHz fs3001_haptic.bin).
-// With bypass_system_gain=1, haptic.ko honors sysfs gain for 30200 (RAM #2)
-// and 30201 (RAM #1); 21000 (RAM #3), 22500 (RAM #4), and 31003 (HW double
-// pulse of RAM #1) play at fixed gain 128.
+// Open-source FS3001 haptic.ko honors sysfs gain (0x01..0x80) for all 5 RAM
+// waveforms and hardware double pulse (31003).
 constexpr int32_t kRamHeavy = 30201;
 constexpr int32_t kRamClick = 30200;
 constexpr int32_t kRamTick = 21000;
@@ -162,7 +161,6 @@ constexpr int32_t kLowTickReportedMs = 6;
 constexpr int32_t kTickMs = 19;
 constexpr int32_t kPopMs = 17;
 constexpr int32_t kDoubleClickHwMs = 77;
-constexpr int32_t kDoubleGapMs = 70;
 
 struct PrimitivePattern {
     CompositePrimitive id;
@@ -435,26 +433,10 @@ class Vibrator : public BnVibrator {
 
         int16_t mag = kStrongMagnitude;
         int32_t sysfsGain = kSysfsGainStrong;
-        bool softDoubleClick = false;
         switch (strength) {
             case EffectStrength::LIGHT:
                 mag = kLightMagnitude;
-                if (isTick) {
-                    mzEffectId = kRamClick;
-                    durationMs = kClickMs;
-                    sysfsGain = kSysfsTickGainLight;
-                } else if (effect == Effect::POP) {
-                    mzEffectId = kRamClick;
-                    durationMs = kClickMs;
-                    sysfsGain = kSysfsGainLight;
-                } else if (effect == Effect::DOUBLE_CLICK) {
-                    softDoubleClick = true;
-                    mzEffectId = kRamClick;
-                    durationMs = 2 * kClickMs + kDoubleGapMs;
-                    sysfsGain = kSysfsGainLight;
-                } else {
-                    sysfsGain = kSysfsGainLight;
-                }
+                sysfsGain = isTick ? kSysfsTickGainLight : kSysfsGainLight;
                 break;
             case EffectStrength::MEDIUM:
                 mag = kMediumMagnitude;
@@ -468,13 +450,11 @@ class Vibrator : public BnVibrator {
                 return ndk::ScopedAStatus::fromExceptionCode(EX_UNSUPPORTED_OPERATION);
         }
 
-        bool ram;
         mTimer.cancel(true);
         {
             std::lock_guard<std::mutex> lock(mLock);
             stopLocked();
-            ram = playRam(mzEffectId, sysfsGain);
-            if (!ram) {
+            if (!playRam(mzEffectId, sysfsGain)) {
                 if (mFd >= 0) {
                     if (mSupportGain) {
                         setGainLocked(mag);
@@ -491,14 +471,9 @@ class Vibrator : public BnVibrator {
             }
         }
 
-        const auto start = std::chrono::steady_clock::now();
-        const auto end = start + std::chrono::milliseconds(durationMs);
-        if (ram && softDoubleClick) {
-            std::vector<Pulse> pulses;
-            pulses.push_back({start + std::chrono::milliseconds(kClickMs + kDoubleGapMs),
-                              mzEffectId, sysfsGain});
-            mTimer.schedule(end, callback, std::move(pulses));
-        } else if (callback) {
+        if (callback) {
+            const auto end =
+                    std::chrono::steady_clock::now() + std::chrono::milliseconds(durationMs);
             mTimer.schedule(end, callback);
         }
 
@@ -601,15 +576,9 @@ class Vibrator : public BnVibrator {
             const bool isLowTick = effect.primitive == CompositePrimitive::LOW_TICK;
             for (int32_t peak : pattern->gains) {
                 // AIDL scale zero means the weakest perceptible pulse.
-                // LOW_TICK uses fixed-gain 22500 (17 ms crisp pop) regardless of slider scale.
+                // LOW_TICK stays crisp at full gain regardless of slider scale.
                 const int32_t gain = isLowTick ? peak : (24 + std::lround((peak - 24) * scale));
-                // Fixed-gain RAM IDs (21000/22500) ignore sysfs gain; use 30200 below 0.6
-                // except for LOW_TICK which intentionally stays crisp on low slider scales.
-                const bool fixedGain =
-                        pattern->effectId == kRamTick || pattern->effectId == kRamPop;
-                const int32_t id = (!isLowTick && fixedGain && scale < 0.6f)
-                                           ? kRamClick : pattern->effectId;
-                pulses.push_back({cursor, id, gain});
+                pulses.push_back({cursor, pattern->effectId, gain});
                 cursor += std::chrono::milliseconds(pattern->stepMs);
             }
         }
