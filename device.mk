@@ -42,7 +42,6 @@ TARGET_SCREEN_WIDTH := 1264
 TARGET_SCREEN_HEIGHT := 2780
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/display/starbrightness.xml:$(TARGET_COPY_OUT_VENDOR)/etc/display/starbrightness.xml \
     $(LOCAL_PATH)/configs/displayconfig/display_id_4630947233747351938.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630947233747351938.xml
 
 # Fingerprint
@@ -90,6 +89,7 @@ PRODUCT_PACKAGES += \
     wpa_cli \
     hostapd \
     hostapd_cli \
+    libcld80211 \
     libwifi-hal \
     libwifi-hal-ctrl \
     libwifi-hal-qcom \
@@ -263,6 +263,7 @@ PRODUCT_PACKAGES += \
     libbinderdebug.vendor \
     libexif.vendor \
     libft2.vendor \
+    libhidltransport.vendor \
     libhwbinder.vendor \
     libjpeg.vendor \
     libjson \
@@ -354,9 +355,11 @@ PRODUCT_PACKAGES += \
     android.hardware.drm@1.4.vendor \
     android.hardware.media.c2@1.0.vendor \
     libavservices_minijail.vendor \
+    libclearkeycasplugin \
     libcodec2_hidl@1.0.vendor \
     libcodec2_hidl_plugin \
     libcodec2_vndk.vendor \
+    libdrmclearkeyplugin \
     libmediautils_vendor.vendor \
     libopus.vendor \
     libstagefright_amrnb_common.vendor \
@@ -379,7 +382,8 @@ PRODUCT_PACKAGES += \
     android.system.net.netd@1.1.vendor \
     libcurl.vendor \
     libnetfilter_conntrack \
-    libnfnetlink
+    libnfnetlink \
+    librmnetctl
 
 # Power, health and thermal - vendor modules
 PRODUCT_PACKAGES += \

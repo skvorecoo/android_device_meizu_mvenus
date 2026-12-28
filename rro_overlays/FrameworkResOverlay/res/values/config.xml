@@ -75,7 +75,9 @@
         <item>790</item><item>860</item><item>1080</item><item>1400</item>
         <item>1650</item>
     </array>
-    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.0</item>
+    <!-- Match the first CAF backlight value in the display configuration. -->
+    <bool name="config_evenDimmerEnabled">true</bool>
+    <item name="config_screenBrightnessSettingMinimumFloat" format="float" type="dimen">0.021861260</item>
     <item name="config_screenBrightnessSettingMaximumFloat" format="float" type="dimen">1.0</item>
     <item name="config_screenBrightnessSettingDefaultFloat" format="float" type="dimen">0.065</item>
     <item name="config_screenBrightnessDimFloat" format="float" type="dimen">0.006</item>
@@ -98,6 +100,8 @@
     <bool name="config_dozeAfterScreenOffByDefault">true</bool>
     <bool name="config_dozePulsePickup">true</bool>
     <string name="config_dozeUdfpsLongPressSensorType" translatable="false">org.lineageos.sensor.udfps.long_press</string>
+    <bool name="config_screen_off_udfps_enabled">true</bool>
+    <bool name="config_screen_off_udfps_default_on">true</bool>
 
     <!-- Built-in display cutout (factory Flyme 11.0.6.1G path for M431Q).
          The approximation rect is 25px taller than the factory 100px so the

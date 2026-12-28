@@ -1,21 +1,20 @@
 <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
 <!--
-  DisplayDeviceConfig for Meizu Lucky 08 (M431Q / ILI7838E).
-  /vendor/etc/display/starbrightness.xml (loaded by libsynclight.so) linearizes
-  the panel backlight [0..1] in physical nits [2.42..1650] using Meizu's factory
-  Flyme 11.0.6.1G calibration, so AOSP HLG gamma on the UI slider produces a
-  smooth perceptual curve without double-gamma.
+  Meizu Lucky 08 (ILI7838E), Flyme 11.0.6.1G starbrightness.xml.
+  CAF maps backlight to floor(1 + 4094 * backlight). Target the middle of
+  each code bin. Logical levels 1, 5579 and 10239 map to codes 90, 3172
+  and 4095. Level 0 is reserved for display off.
 -->
 <displayConfiguration>
     <name>Built-in Screen</name>
     <screenBrightnessMap>
-        <point><value>0.000000</value><nits>2.42</nits></point>
-        <point><value>0.544787</value><nits>900.00</nits></point>
+        <point><value>0.021861260</value><nits>2.42</nits></point>
+        <point><value>0.774670249</value><nits>900.00</nits></point>
         <point><value>1.000000</value><nits>1650.00</nits></point>
     </screenBrightnessMap>
     <screenBrightnessDefault>0.065</screenBrightnessDefault>
     <highBrightnessMode enabled="true">
-        <transitionPoint>0.544787</transitionPoint>
+        <transitionPoint>0.774670249</transitionPoint>
         <minimumLux>10000</minimumLux>
         <timing>
             <timeWindowSecs>1800</timeWindowSecs>
@@ -24,4 +23,49 @@
         </timing>
         <allowInLowPowerMode>false</allowInLowPowerMode>
     </highBrightnessMode>
+    <!-- The base map alone rescales manual brightness linearly. Use the
+         three-axis map for manual and automatic brightness, with no software
+         dimming below the hardware minimum. Linear interpolation stays
+         within two panel codes of the factory table. -->
+    <evenDimmer enabled="true">
+        <transitionPoint>0.0</transitionPoint>
+        <brightnessMapping>
+            <brightnessPoint><nits>2.42000</nits><backlight>0.021861260</backlight><brightness>0.000000000</brightness></brightnessPoint>
+            <brightnessPoint><nits>3.54640</nits><backlight>0.051905227</backlight><brightness>0.000683670</brightness></brightnessPoint>
+            <brightnessPoint><nits>4.19006</nits><backlight>0.064118222</backlight><brightness>0.001074338</brightness></brightnessPoint>
+            <brightnessPoint><nits>4.99463</nits><backlight>0.075598437</backlight><brightness>0.001562673</brightness></brightnessPoint>
+            <brightnessPoint><nits>6.12103</nits><backlight>0.082681974</backlight><brightness>0.002246343</brightness></brightnessPoint>
+            <brightnessPoint><nits>10.94846</nits><backlight>0.107596483</backlight><brightness>0.005176356</brightness></brightnessPoint>
+            <brightnessPoint><nits>20.28149</nits><backlight>0.141548608</backlight><brightness>0.010841046</brightness></brightnessPoint>
+            <brightnessPoint><nits>29.45360</nits><backlight>0.165974597</backlight><brightness>0.016408070</brightness></brightnessPoint>
+            <brightnessPoint><nits>38.94755</nits><backlight>0.186980948</backlight><brightness>0.022170428</brightness></brightnessPoint>
+            <brightnessPoint><nits>50.85521</nits><backlight>0.212139717</backlight><brightness>0.029397793</brightness></brightnessPoint>
+            <brightnessPoint><nits>90.44013</nits><backlight>0.275158769</backlight><brightness>0.053423895</brightness></brightnessPoint>
+            <brightnessPoint><nits>112.32447</nits><backlight>0.304958476</backlight><brightness>0.066706619</brightness></brightnessPoint>
+            <brightnessPoint><nits>165.90894</nits><backlight>0.367733268</backlight><brightness>0.099229758</brightness></brightnessPoint>
+            <brightnessPoint><nits>190.04608</nits><backlight>0.392159257</backlight><brightness>0.113879821</brightness></brightnessPoint>
+            <brightnessPoint><nits>241.53866</nits><backlight>0.434171959</backlight><brightness>0.145133288</brightness></brightnessPoint>
+            <brightnessPoint><nits>287.56015</nits><backlight>0.467391304</backlight><brightness>0.173066075</brightness></brightnessPoint>
+            <brightnessPoint><nits>339.85730</nits><backlight>0.502564729</backlight><brightness>0.204807877</brightness></brightnessPoint>
+            <brightnessPoint><nits>409.37228</nits><backlight>0.542623351</backlight><brightness>0.247000058</brightness></brightnessPoint>
+            <brightnessPoint><nits>498.67972</nits><backlight>0.585368832</backlight><brightness>0.301205290</brightness></brightnessPoint>
+            <brightnessPoint><nits>548.40224</nits><backlight>0.612725940</backlight><brightness>0.331384419</brightness></brightnessPoint>
+            <brightnessPoint><nits>614.69894</nits><backlight>0.644968246</backlight><brightness>0.371623258</brightness></brightnessPoint>
+            <brightnessPoint><nits>671.17986</nits><backlight>0.668417196</backlight><brightness>0.405904405</brightness></brightnessPoint>
+            <brightnessPoint><nits>712.69575</nits><backlight>0.688202247</backlight><brightness>0.431102513</brightness></brightnessPoint>
+            <brightnessPoint><nits>758.07358</nits><backlight>0.707254519</backlight><brightness>0.458644631</brightness></brightnessPoint>
+            <brightnessPoint><nits>770.14215</nits><backlight>0.713361016</backlight><brightness>0.465969662</brightness></brightnessPoint>
+            <brightnessPoint><nits>789.61279</nits><backlight>0.723375672</backlight><brightness>0.477787380</brightness></brightnessPoint>
+            <brightnessPoint><nits>824.85302</nits><backlight>0.752931119</backlight><brightness>0.499176471</brightness></brightnessPoint>
+            <brightnessPoint><nits>900.00000</nits><backlight>0.774670249</backlight><brightness>0.544787000</brightness></brightnessPoint>
+            <brightnessPoint><nits>1167.97210</nits><backlight>0.852100635</backlight><brightness>0.707432847</brightness></brightnessPoint>
+            <brightnessPoint><nits>1334.54936</nits><backlight>0.903639472</backlight><brightness>0.808537021</brightness></brightnessPoint>
+            <brightnessPoint><nits>1497.10300</nits><backlight>0.951270151</backlight><brightness>0.907199067</brightness></brightnessPoint>
+            <brightnessPoint><nits>1650.00000</nits><backlight>1.000000000</backlight><brightness>1.000000000</brightness></brightnessPoint>
+        </brightnessMapping>
+        <luxToMinimumNitsMap>
+            <point><value>0</value><nits>2.42</nits></point>
+            <point><value>100000</value><nits>2.42</nits></point>
+        </luxToMinimumNitsMap>
+    </evenDimmer>
 </displayConfiguration>

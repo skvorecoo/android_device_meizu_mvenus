@@ -64,7 +64,7 @@ function blob_fixup() {
         vendor/lib*/libapengine.so|vendor/lib*/libdpps.so|vendor/lib*/libgamepoweroptfeature.so|\
         vendor/lib*/liblearningmodule.so|vendor/lib*/libpowercallback.so|vendor/lib*/libpowercore.so|\
         vendor/lib*/libpsmoptfeature.so|vendor/lib*/libsnapdragoncolor-manager.so|\
-        vendor/lib*/libstandbyfeature.so|vendor/lib*/libsynclight.so|\
+        vendor/lib*/libstandbyfeature.so|\
         vendor/lib*/libvendorscenariopoweroptfeature.so|vendor/lib*/libvideooptfeature.so)
             if grep -aqF 'libtinyxml2.so' "${2}"; then
                 "${PATCHELF_0_17_2}" --replace-needed libtinyxml2.so libtinyxml2-v34.so "${2}"

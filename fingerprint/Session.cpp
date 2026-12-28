@@ -16,6 +16,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cerrno>
 #include <condition_variable>
 #include <cstring>
 #include <deque>
@@ -40,6 +41,10 @@ struct GoodixEvent {
 
 namespace {
 constexpr char kLhbm[] = "/sys/class/meizu/lcm/display/Lhbm";
+// A cold panel takes about 220 ms to wake. Goodix polls Lhbm_state for ~1 s.
+constexpr auto kPanelWakeDelay = 200ms;
+constexpr auto kPanelRetryInterval = 40ms;
+constexpr auto kPanelWakeTimeout = 500ms;
 constexpr auto kAodEarlyUpGuard = 500ms;
 constexpr auto kAodEarlyUpTimeout = 600ms;
 // A synthetic DOWN can outlive a touch Goodix discarded before authentication.
@@ -719,12 +724,17 @@ void Session::handleEvent(const GoodixEvent& event, uint64_t operationNumber) {
     }
 }
 
-bool Session::setLhbm(bool enable) {
-    if (!enable && !mLit) return true;
+int Session::setLhbm(bool enable) {
+    // Cancel a queued power-on even if the panel never accepted the first write.
+    if (!enable && !mLit) {
+        ++mLhbmGeneration;
+        return 0;
+    }
     // A new DOWN starts another gesture even if the panel is already lit.
     if (mLit != enable && !android::base::WriteStringToFile(enable ? "1\n" : "0\n", kLhbm)) {
-        ALOGE("Set LHBM to %d: %s", enable, strerror(errno));
-        return false;
+        const int error = errno;
+        if (!enable) ALOGE("Disable LHBM: %s", strerror(error));
+        return error;
     }
     mLit = enable;
     if (!enable) mIsAod = false;
@@ -732,7 +742,7 @@ bool Session::setLhbm(bool enable) {
     mAodReleasePending = false;
     ++mLhbmGeneration;
     if (enable) mLitSince = std::chrono::steady_clock::now();
-    return true;
+    return 0;
 }
 
 ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod, int64_t gestureStart) {
@@ -740,28 +750,56 @@ ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod, int64_t 
     if (mClosed || (mOperation != Operation::Enroll && mOperation != Operation::Authenticate)) {
         return ScopedAStatus::ok();
     }
-    // Goodix waits for Lhbm_state == 11 on its pressure thread. Don't block
-    // the framework's biometric scheduler polling the same node over Binder.
-    if (!setLhbm(true)) return ScopedAStatus::ok();
+    ++mLhbmGeneration;
     mPointerId = pointerId;
     mGestureStart = gestureStart;
+    illuminatePointer(isAod, std::chrono::steady_clock::now());
+    return ScopedAStatus::ok();
+}
+
+void Session::illuminatePointer(bool isAod, std::chrono::steady_clock::time_point started) {
+    // SystemUI can send a synthetic DOWN before SurfaceFlinger powers up the
+    // panel. Retry EINVAL on the timer thread, leaving Binder free to cancel.
+    const int error = setLhbm(true);
+    if (error != 0) {
+        const auto now = std::chrono::steady_clock::now();
+        const auto next = std::max(started + kPanelWakeDelay, now + kPanelRetryInterval);
+        if (!isAod || error != EINVAL || next > started + kPanelWakeTimeout) {
+            ALOGE("Enable LHBM: %s", strerror(error));
+            return;
+        }
+        lhbmTimer().schedule(
+                [target = std::weak_ptr<Session>(ref<Session>()), generation = mLhbmGeneration,
+                 started] {
+                    if (auto session = target.lock()) {
+                        std::lock_guard guard(session->mLock);
+                        if (session->mClosed || session->mLhbmGeneration != generation ||
+                            std::chrono::steady_clock::now() > started + kPanelWakeTimeout) return;
+                        session->illuminatePointer(true, started);
+                    }
+                }, next);
+        return;
+    }
     // Keep AOD protection if a physical DOWN takes over after wake.
     mIsAod = mIsAod || isAod;
     if (mIsAod) {
-        ALOGD("AOD LHBM requested, pointer %d", pointerId);
-        scheduleAodRelease(mLitSince + (pointerId == -1 ? kSyntheticStartTimeout
+        ALOGD("AOD LHBM requested, pointer %d", mPointerId);
+        scheduleAodRelease(mLitSince + (mPointerId == -1 ? kSyntheticStartTimeout
                                                         : kAodReleaseTimeout));
     }
-    return ScopedAStatus::ok();
 }
 
 ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod, int64_t gestureStart) {
     std::lock_guard lock(mLock);
-    if (mClosed || !mLit) return ScopedAStatus::ok();
+    if (mClosed) return ScopedAStatus::ok();
     // SystemUI can switch the finger over the sensor without another DOWN.
     // Conversely a later gesture can reuse the same MotionEvent pointer ID.
     const bool hasGesture = gestureStart > 0 && mGestureStart > 0;
     if (hasGesture ? gestureStart != mGestureStart : pointerId != mPointerId) {
+        return ScopedAStatus::ok();
+    }
+    if (!mLit) {
+        ++mLhbmGeneration;
         return ScopedAStatus::ok();
     }
     const bool aod = mIsAod || isAod;

@@ -84,7 +84,8 @@ class Session final : public fingerprint::BnSession {
     void finish();
     void reportStartError(int result);
     void makeCancellation(std::shared_ptr<ICancellationSignal>* out);
-    bool setLhbm(bool enable);
+    int setLhbm(bool enable);
+    void illuminatePointer(bool isAod, std::chrono::steady_clock::time_point started);
     void scheduleAodRelease(std::chrono::steady_clock::time_point deadline);
     ScopedAStatus handlePointerDown(int32_t pointerId, bool isAod, int64_t gestureStart = 0);
     ScopedAStatus handlePointerUp(int32_t pointerId, bool isAod, int64_t gestureStart = 0);

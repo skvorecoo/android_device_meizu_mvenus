@@ -280,7 +280,6 @@ class UdfpsSubHal : public ISensorsSubHal {
         std::lock_guard<std::mutex> lock(mLock);
         mCallback = halProxyCallback;
         mEnabled.store(false);
-        setFodGestureEnabled(false);
 
         if (mWakeFd < 0) {
             mWakeFd = eventfd(0, EFD_NONBLOCK | EFD_CLOEXEC);
@@ -288,6 +287,12 @@ class UdfpsSubHal : public ISensorsSubHal {
                 ALOGE("Failed to create eventfd: %s", strerror(errno));
                 return Result::INVALID_OPERATION;
             }
+        }
+        // Goodix samples the FOD mask at suspend, which can precede the
+        // first DozeSensors subscription after boot. Arm the hardware now,
+        // but keep event delivery gated by activate() and the one-shot flag.
+        if (!setFodGestureEnabled(true)) {
+            ALOGW("Goodix gesture not ready at initialization, retrying on activation");
         }
         if (!mReaderThread.joinable()) {
             mStopThread.store(false);
