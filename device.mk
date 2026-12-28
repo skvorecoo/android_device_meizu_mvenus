@@ -107,10 +107,6 @@ PRODUCT_PACKAGES += \
     mvenus_wlan_adrastea_mac_symlink \
     mvenus_wlanmdsp_otaupdate_symlink
 
-# The current CAF thermal service is AIDL; Flyme ships the HIDL 2.0 binary.
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/android.hardware.thermal@2.0-service.qti-v2.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.thermal@2.0-service.qti-v2.rc
-
 # Select the owners of the CAF init scripts and VINTF fragments so they
 # are included in vendorimage as well as in the target files.
 PRODUCT_PACKAGES += \
@@ -389,12 +385,13 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.health@1.0.vendor \
     android.hardware.health@2.0.vendor \
-    android.hardware.health@2.1-impl-qti \
-    android.hardware.health@2.1-service \
+    android.hardware.health-service.qti \
+    android.hardware.health-service.qti_recovery \
     android.hardware.health@2.1.vendor \
     android.hardware.power@1.0.vendor \
     android.hardware.power@1.1.vendor \
     android.hardware.power@1.2.vendor \
+    android.hardware.thermal-service.qti \
     android.hardware.thermal@1.0.vendor \
     android.hardware.thermal@2.0.vendor \
     vendor.qti.hardware.perf@2.0.vendor \

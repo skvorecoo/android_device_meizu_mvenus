@@ -1850,7 +1850,6 @@ vendor/lib64/vendor.meizu.sensor_aux@1.0.so
 vendor/lib64/vendor.qti.hardware.sensorscalibrate@1.0.so
 
 # Proprietary vendor files - Thermal
-vendor/bin/hw/android.hardware.thermal@2.0-service.qti-v2
 vendor/bin/thermal-engine-v2
 vendor/etc/init/init_thermal-engine-v2.rc
 vendor/etc/thermal-engine.conf
