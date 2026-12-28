@@ -45,7 +45,6 @@ constexpr char kLhbm[] = "/sys/class/meizu/lcm/display/Lhbm";
 constexpr auto kPanelWakeDelay = 200ms;
 constexpr auto kPanelRetryInterval = 40ms;
 constexpr auto kPanelWakeTimeout = 500ms;
-constexpr auto kAodEarlyUpGuard = 500ms;
 constexpr auto kAodEarlyUpTimeout = 600ms;
 // A synthetic DOWN can outlive a touch Goodix discarded before authentication.
 // On mvenus START normally follows the LHBM write by 30-39 ms.
@@ -815,17 +814,15 @@ ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod, int64_t ge
         return ScopedAStatus::ok();
     }
     const bool aod = mIsAod || isAod;
-    if (!aod || mCapture == Capture::Finished ||
-        (pointerId != -1 && std::chrono::steady_clock::now() >= mLitSince + kAodEarlyUpGuard)) {
+    if (!aod || mCapture == Capture::Finished || pointerId != -1) {
         setLhbm(false);
         return ScopedAStatus::ok();
     }
-    // The start timer can already be waiting for a result. A matching
-    // physical UP above must still work if Goodix never sends that result.
+    // The start timer can already be waiting for a result.
     if (mAodReleasePending) return ScopedAStatus::ok();
     mAodReleasePending = true;
     // A synthetic up is a framework timeout, not proof of physical release.
-    if (pointerId != -1 || mCapture != Capture::Waiting) {
+    if (mCapture != Capture::Waiting) {
         scheduleAodRelease(mLitSince + kAodEarlyUpTimeout);
     }
     return ScopedAStatus::ok();
