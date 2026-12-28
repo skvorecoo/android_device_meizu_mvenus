@@ -128,8 +128,7 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.composer-service \
     vendor.qti.hardware.display.demura-service
 
-# Both audio services are 64-bit. Retain the matching Flyme stack for
-# legacy 32-bit consumers and use the HIDL-compatible codec bundle.
+# Build the 64-bit CAF audio stack and HIDL-compatible codec bundle.
 $(call soong_config_set,android_hardware_audio,run_64bit,true)
 PRODUCT_SOURCE_ROOT_DIRS += -hardware/qcom-caf/sm8450/audio/pal/plugins/codecs
 
@@ -190,7 +189,6 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio@2.0-impl \
     android.hardware.bluetooth.audio@2.0.vendor \
     android.hardware.bluetooth.audio@2.1.vendor \
-    android.hardware.soundtrigger@2.1-impl_32 \
     android.hardware.soundtrigger@2.1.vendor \
     android.hardware.soundtrigger@2.2-impl \
     android.hardware.soundtrigger@2.2.vendor \
@@ -251,7 +249,6 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.6.vendor \
     android.hardware.camera.provider@2.7.vendor \
     camera.device@1.0-impl \
-    libcamera2ndk_vendor:32 \
     vendor.qti.hardware.camera.device@1.0.vendor \
     vendor.qti.hardware.camera.postproc@1.0.vendor
 
@@ -281,7 +278,6 @@ PRODUCT_PACKAGES += \
     libjsoncpp.vendor \
     libmemunreachable.vendor \
     libpng.vendor \
-    libprocessgroup.vendor:32 \
     libprotobuf-cpp-full-3.9.1-vendorcompat \
     libprotobuf-cpp-lite-3.9.1-vendorcompat \
     libpsi.vendor \
@@ -359,7 +355,6 @@ PRODUCT_PACKAGES += \
     android.hardware.cas.native@1.0.vendor \
     android.hardware.cas@1.0.vendor \
     android.hardware.cas@1.1.vendor \
-    android.hardware.cas@1.2-service_32 \
     android.hardware.cas@1.2.vendor \
     android.hardware.drm@1.0.vendor \
     android.hardware.drm@1.1.vendor \
@@ -367,7 +362,6 @@ PRODUCT_PACKAGES += \
     android.hardware.drm@1.3.vendor \
     android.hardware.drm@1.4.vendor \
     android.hardware.media.c2@1.0.vendor \
-    android.hardware.media.omx@1.0-service_32 \
     libavservices_minijail.vendor \
     libcodec2_hidl@1.0.vendor \
     libcodec2_hidl_plugin \
@@ -378,9 +372,6 @@ PRODUCT_PACKAGES += \
     libstagefright_bufferpool@2.0.1.vendor \
     libstagefright_enc_common.vendor \
     libstagefright_flacdec.vendor \
-    libstagefright_omx.vendor \
-    libstagefright_softomx.vendor \
-    libstagefright_softomx_plugin.vendor \
     libstagefright_xmlparser.vendor \
     libvorbisidec.vendor \
     libvpx.vendor \
@@ -406,7 +397,6 @@ PRODUCT_PACKAGES += \
     android.hardware.health@2.1-impl-qti \
     android.hardware.health@2.1-service \
     android.hardware.health@2.1.vendor \
-    android.hardware.power-V1-ndk_platform.vendor:32 \
     android.hardware.power@1.0.vendor \
     android.hardware.power@1.1.vendor \
     android.hardware.power@1.2.vendor \

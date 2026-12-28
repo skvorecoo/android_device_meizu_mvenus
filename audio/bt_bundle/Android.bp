@@ -4,7 +4,7 @@ cc_library_shared {
     name: "lib_bt_bundle_mvenus",
     stem: "lib_bt_bundle",
     vendor: true,
-    compile_multilib: "both",
+    compile_multilib: "64",
     srcs: ["bt_base.c", "bt_bundle.c"],
     cflags: ["-fvisibility=hidden"],
     include_dirs: [
