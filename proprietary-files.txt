@@ -1415,7 +1415,6 @@ vendor/bin/cnd
 vendor/bin/dpmQmiMgr
 vendor/bin/embmsslServer
 vendor/bin/hw/qcrilNrd
-vendor/bin/ipacm
 vendor/bin/ipacm-diag
 vendor/bin/modemManager
 vendor/bin/netmgrd
@@ -1508,7 +1507,6 @@ vendor/lib64/libdpmqmihal.so
 vendor/lib64/libdsi_netctrl.so
 vendor/lib64/libdsutils.so
 vendor/lib64/libembmsservice.so
-vendor/lib64/libipanat.so
 vendor/lib64/libmdmdetect.so
 vendor/lib64/libnetmgr.so
 vendor/lib64/libnetmgr_common.so
@@ -1523,7 +1521,6 @@ vendor/lib64/libnetmgrmodemproxy.so
 vendor/lib64/libnetmgrportutils.so
 vendor/lib64/libnetmgrxfrmutils.so
 vendor/lib64/libnlnetmgr.so
-vendor/lib64/liboffloadhal.so
 vendor/lib64/libpdmapper.so
 vendor/lib64/libqcci_legacy.so
 vendor/lib64/libqcmaputils.so
@@ -1846,8 +1843,6 @@ vendor/etc/wifi/wpa_supplicant_overlay.conf
 vendor/etc/xtwifi.conf
 vendor/firmware/wigig.ini
 vendor/lib64/libcert_parse.wpa_s.so
-vendor/lib64/libwifi-hal-ctrl.so
-vendor/lib64/libwifi-hal-qcom.so
 vendor/lib64/vendor.qti.hardware.data.iwlan@1.0.so
 vendor/lib64/vendor.qti.hardware.data.iwlan@1.1.so
 vendor/lib64/vendor.qti.hardware.wifi.keystore@1.0.so
