@@ -126,13 +126,15 @@ $(call soong_config_set,android_hardware_audio,run_64bit,true)
 PRODUCT_SOURCE_ROOT_DIRS += -hardware/qcom-caf/sm8450/audio/pal/plugins/codecs
 
 PRODUCT_PACKAGES += \
+    android.hardware.audio.service \
+    android.hardware.drm-service.clearkey \
+    android.hardware.light-service.lineage \
     audio.primary.parrot \
     libagm \
     libar-pal \
     lib_bt_bundle_mvenus
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/android.hardware.audio.service_64.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/android.hardware.audio.service_64.rc \
     $(LOCAL_PATH)/rootdir/etc/vendor.qti.audio-adsprpc-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.qti.audio-adsprpc-service.rc \
     $(LOCAL_PATH)/rootdir/etc/vendor.qti.hardware.AGMIPC@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.qti.hardware.AGMIPC@1.0-service.rc
 
