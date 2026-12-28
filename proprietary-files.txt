@@ -515,20 +515,14 @@ vendor/lib64/vendor.qti.hardware.camera.postproc@1.0-service-impl.so
 -vendor/app/TimeService/TimeService.apk
 vendor/bin/PktRspTest
 vendor/bin/StoreKeybox
-vendor/bin/TrustedUISampleTest
 vendor/bin/ccid_daemon_nr
 vendor/bin/ctrlapp_dut
 vendor/bin/e_loop
 vendor/bin/engine-service
 vendor/bin/f2managertest
 vendor/bin/hal_proxy_daemon
-vendor/bin/hw/capabilityconfigstoretest
-vendor/bin/hw/vendor.meizu.hardware.fido@2.0-service
-vendor/bin/hw/vendor.meizu.hardware.ifaa@1.0-service
-vendor/bin/hw/vendor.meizu.hardware.meizu_kelog@1.0-service
 vendor/bin/hw/vendor.qti.hardware.alarm@1.0-service
 vendor/bin/hw/vendor.qti.hardware.capabilityconfigstore@1.0-service
-vendor/bin/hw/vendor.qti.hardware.factory@1.0-service
 vendor/bin/hw/vendor.qti.hardware.iop@2.0-service
 vendor/bin/hw/vendor.qti.hardware.lights.service
 vendor/bin/hw/vendor.qti.hardware.limits@1.1-service
@@ -536,10 +530,6 @@ vendor/bin/hw/vendor.qti.hardware.perf-hal-service
 vendor/bin/hw/vendor.qti.hardware.qteeconnector@1.0-service
 vendor/bin/hw/vendor.qti.hardware.secureprocessor@1.0
 vendor/bin/hw/vendor.qti.hardware.servicetracker@1.2-service
-vendor/bin/hw/vendor.qti.hardware.soter@1.0-service
-vendor/bin/hw/vendor.qti.hardware.trustedui@1.0-service-qti
-vendor/bin/hw/vendor.qti.hardware.tui_comm@1.0-service-qti
-vendor/bin/hw/vendor.qti.psiclient@1.0-service
 vendor/bin/irsc_util
 vendor/bin/ks
 vendor/bin/loadalgo
@@ -575,10 +565,8 @@ vendor/bin/subsystem_ramdump
 vendor/bin/test_diag
 vendor/bin/tftp_server
 vendor/bin/time_daemon
-vendor/bin/trusteduilistener
 vendor/bin/ubwcconvert
 vendor/bin/vendor.dpmd
-vendor/bin/vendor.qti.hardware.soter@1.0-provision
 vendor/bin/vendor.qti.qspmhal@1.0-service
 vendor/bin/vendor_cmd_tool
 vendor/bin/vmmgr
@@ -588,7 +576,6 @@ vendor/bin/wtseecom_query_client
 vendor/etc/excluded-input-devices.xml
 vendor/etc/gpfspath_oem_config.xml
 vendor/etc/iAmCdRom.iso
-vendor/etc/meizu_kelog.ini
 vendor/etc/models/acd/event.eai
 vendor/etc/models/acd/music.eai
 vendor/etc/models/acd/speech.eai
@@ -635,7 +622,6 @@ vendor/lib64/hw/vendor.qti.hardware.fm@1.0-impl.so
 vendor/lib64/hw/vendor.qti.hardware.qccvndhal@1.0-impl.so
 vendor/lib64/hw/vendor.qti.hardware.qteeconnector@1.0-impl.so
 vendor/lib64/hw/vendor.qti.hardware.servicetracker@1.2-impl.so
-vendor/lib64/hw/vendor.qti.hardware.soter@1.0-impl.so
 vendor/lib64/libCB.so
 vendor/lib64/libGPreqcancel.so
 vendor/lib64/libGPreqcancel_svc.so
@@ -753,9 +739,6 @@ vendor/lib64/vendor.libdpmfdmgr.so
 vendor/lib64/vendor.libdpmframework.so
 vendor/lib64/vendor.libdpmtcm.so
 vendor/lib64/vendor.libmwqemiptablemgr.so
-vendor/lib64/vendor.meizu.hardware.fido@2.0.so
-vendor/lib64/vendor.meizu.hardware.ifaa@1.0.so
-vendor/lib64/vendor.meizu.hardware.meizu_kelog@1.0.so
 vendor/lib64/vendor.qti.diaghal@1.0.so
 vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0-impl.so
 vendor/lib64/vendor.qti.hardware.ListenSoundModel@1.0.so
@@ -766,8 +749,6 @@ vendor/lib64/vendor.qti.hardware.dpmservice@1.1.so
 vendor/lib64/vendor.qti.hardware.dsp@1.0.so
 vendor/lib64/vendor.qti.hardware.embmssl@1.0.so
 vendor/lib64/vendor.qti.hardware.embmssl@1.1.so
-vendor/lib64/vendor.qti.hardware.factory@1.0.so
-vendor/lib64/vendor.qti.hardware.factory@1.1.so
 vendor/lib64/vendor.qti.hardware.fm@1.0.so
 vendor/lib64/vendor.qti.hardware.iop@1.0.so
 vendor/lib64/vendor.qti.hardware.iop@2.0.so
@@ -785,11 +766,6 @@ vendor/lib64/vendor.qti.hardware.secureprocessor.common@1.0.so
 vendor/lib64/vendor.qti.hardware.secureprocessor.config@1.0.so
 vendor/lib64/vendor.qti.hardware.secureprocessor.device@1.0.so
 vendor/lib64/vendor.qti.hardware.slmadapter@1.0.so
-vendor/lib64/vendor.qti.hardware.soter@1.0.so
-vendor/lib64/vendor.qti.hardware.trustedui@1.0.so
-vendor/lib64/vendor.qti.hardware.trustedui@1.1.so
-vendor/lib64/vendor.qti.hardware.trustedui@1.2.so
-vendor/lib64/vendor.qti.hardware.tui_comm@1.0.so
 vendor/lib64/vendor.qti.latency@2.0.so
 vendor/lib64/vendor.qti.latency@2.1.so
 vendor/lib64/vendor.qti.qesdhal@1.0.so
@@ -838,11 +814,6 @@ vendor/lib64/libdiag.so
 vendor/lib64/libdiagjni.so
 
 # Proprietary vendor files - FM
-vendor/bin/fm_qsoc_patches
-vendor/bin/fmconfig
-vendor/bin/fmfactorytest
-vendor/bin/fmfactorytestserver
-vendor/lib64/ftm_fm_lib.so
 
 # Proprietary vendor files - Face unlock
 vendor/bin/hw/vendor.hardware.biometrics.face.odm-service
@@ -1301,16 +1272,11 @@ vendor/etc/init/qms.rc
 vendor/etc/init/qttestservice.rc
 vendor/etc/init/shsusrd.rc
 vendor/etc/init/ssgtzd.rc
-vendor/etc/init/trusteduilistener.rc
 vendor/etc/init/vendor.dpmd.rc
-vendor/etc/init/vendor.meizu.hardware.fido@2.0-service.rc
-vendor/etc/init/vendor.meizu.hardware.ifaa@1.0-service.rc
-vendor/etc/init/vendor.meizu.hardware.meizu_kelog@1.0-service.rc
 vendor/etc/init/vendor.qti.diag.rc
 vendor/etc/init/vendor.qti.hardware.alarm@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.capabilityconfigstore@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.dsp@1.0-service.rc
-vendor/etc/init/vendor.qti.hardware.factory@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.iop@2.0-service.rc
 vendor/etc/init/vendor.qti.hardware.lights.service.rc
 vendor/etc/init/vendor.qti.hardware.limits-service.rc
@@ -1318,10 +1284,6 @@ vendor/etc/init/vendor.qti.hardware.perf-hal-service.rc
 vendor/etc/init/vendor.qti.hardware.qteeconnector@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.secureprocessor@1.0.rc
 vendor/etc/init/vendor.qti.hardware.servicetracker@1.2-service.rc
-vendor/etc/init/vendor.qti.hardware.soter@1.0-service.rc
-vendor/etc/init/vendor.qti.hardware.trustedui@1.0-service-qti.rc
-vendor/etc/init/vendor.qti.hardware.tui_comm@1.0-service-qti.rc
-vendor/etc/init/vendor.qti.psiclient@1.0-service.rc
 vendor/etc/init/vendor.qti.qspmhal@1.0-service.rc
 vendor/etc/init/vendor.qti.rmt_storage.rc
 vendor/etc/init/vendor.qti.tftp.rc
@@ -1399,11 +1361,6 @@ vendor/lib64/vendor.qti.hardware.vpp@1.3.so
 vendor/lib64/vendor.qti.hardware.vpp@2.0.so
 
 # Proprietary vendor files - NFC
-vendor/etc/libnfc-SN220.conf
-vendor/etc/libnfc-mtp-SN100.conf
-vendor/etc/libnfc-mtp-SN100_38_4MHZ.conf
-vendor/etc/libnfc-qrd-SN100.conf
-vendor/etc/libnfc-qrd-SN100_38_4MHZ.conf
 
 # Proprietary vendor files - Permissions and VINTF
 vendor/etc/default-permissions/com.qualcomm.qti.cne.xml
@@ -1417,9 +1374,6 @@ vendor/etc/permissions/android.software.sip.voip.xml
 vendor/etc/permissions/android.software.verified_boot.xml
 vendor/etc/permissions/handheld_core_hardware.xml
 vendor/etc/vintf/manifest/dataconnection-saidl.xml
-vendor/etc/vintf/manifest/vendor.meizu.hardware.fido@2.0-service.xml
-vendor/etc/vintf/manifest/vendor.meizu.hardware.ifaa@1.0-service.xml
-vendor/etc/vintf/manifest/vendor.meizu.hardware.meizu_kelog@1.0-service.xml
 vendor/etc/vintf/manifest/vendor.qti.diag.hal.service.xml
 vendor/etc/vintf/manifest/vendor.qti.hardware.lights.service.xml
 vendor/etc/vintf/manifest/vendor.qti.hardware.limits-service.xml
@@ -1722,7 +1676,6 @@ vendor/bin/hdcp2p2prov
 vendor/bin/hw/android.hardware.drm@1.4-service.clearkey
 vendor/bin/hw/android.hardware.drm@1.4-service.widevine
 vendor/bin/hw/android.hardware.gatekeeper@1.0-service-qti
-vendor/bin/hw/android.hardware.keymaster@4.0-service-qti
 vendor/bin/hw/android.hardware.keymaster@4.1-service-qti
 vendor/bin/hw/android.hardware.security.keymint-service-qti
 vendor/bin/hw/vendor.qti.hardware.qseecom@1.0-service
@@ -1748,12 +1701,7 @@ vendor/lib64/libGPTEE_vendor.so
 vendor/lib64/libQSEEComAPI.so
 vendor/lib64/libQTEEConnector_listener.so
 vendor/lib64/libQTEEConnector_vendor.so
-vendor/lib64/libTrustedInput.so
-vendor/lib64/libTrustedInputTZ.so
 vendor/lib64/libTrustedInputUtils.so
-vendor/lib64/libTrustedUI.so
-vendor/lib64/libTrustedUITZ.so
-vendor/lib64/libTrustedUIVM.so
 vendor/lib64/libhdcp1prov.so
 vendor/lib64/libhdcp2p2prov.so
 vendor/lib64/libhdcpsrm.so
@@ -1766,7 +1714,6 @@ vendor/lib64/libqtikeymaster4.so
 vendor/lib64/libqtikeymint.so
 vendor/lib64/librpmb.so
 vendor/lib64/libsdedrm.so
-vendor/lib64/libsecureui_svcsock.so
 vendor/lib64/libtrustedapploader.so
 vendor/lib64/libtzdrmgenprov.so
 vendor/lib64/libwvhidl.so
@@ -1911,21 +1858,16 @@ vendor/lib64/vendor.qti.hardware.sensorscalibrate@1.0.so
 
 # Proprietary vendor files - Thermal
 vendor/bin/hw/android.hardware.thermal@2.0-service.qti-v2
-vendor/bin/hw/vendor.meizu.hardware.meizu_thermal_config@1.0-service
 vendor/bin/thermal-engine-v2
 vendor/etc/init/init_thermal-engine-v2.rc
-vendor/etc/init/vendor.meizu.hardware.meizu_thermal_config@1.0-service.rc
 vendor/etc/thermal-engine.conf
-vendor/etc/vintf/manifest/vendor.meizu.hardware.meizu_thermal_config@1.0-service.xml
 vendor/lib64/liblmthermallistner.so
 vendor/lib64/libthermalclient.so
-vendor/lib64/vendor.meizu.hardware.meizu_thermal_config@1.0.so
 
 # Proprietary vendor files - Touchscreen
 vendor/firmware/goodix_cfg_group.bin
 vendor/firmware/goodix_firmware.bin
 vendor/firmware/goodix_test_limits_255.csv
-vendor/lib64/libTouchInputVM.so
 
 # Proprietary vendor files - USB
 vendor/etc/permissions/android.hardware.usb.accessory.xml
@@ -1957,8 +1899,6 @@ vendor/etc/permissions/android.hardware.wifi.xml
 vendor/etc/wifi/adrastea/WCNSS_qcom_cfg.ini
 vendor/etc/wifi/icm.conf
 vendor/etc/wifi/p2p_supplicant_overlay.conf
-vendor/etc/wifi/qca6490/WCNSS_qcom_cfg.ini
-vendor/etc/wifi/qca6750/WCNSS_qcom_cfg.ini
 vendor/etc/wifi/vendor_cmd.xml
 vendor/etc/wifi/wpa_supplicant.conf
 vendor/etc/wifi/wpa_supplicant_overlay.conf

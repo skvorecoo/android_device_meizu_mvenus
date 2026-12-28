@@ -18,27 +18,6 @@ prebuilt_avb {
 }
 
 install_symlink {
-    name: "mvenus_adreno_egl_lib_symlink",
-    vendor: true,
-    installed_location: "lib/libEGL_adreno.so",
-    symlink_target: "egl/libEGL_adreno.so",
-}
-
-install_symlink {
-    name: "mvenus_adreno_glesv2_lib_symlink",
-    vendor: true,
-    installed_location: "lib/libGLESv2_adreno.so",
-    symlink_target: "egl/libGLESv2_adreno.so",
-}
-
-install_symlink {
-    name: "mvenus_adreno_q3dtools_lib_symlink",
-    vendor: true,
-    installed_location: "lib/libq3dtools_adreno.so",
-    symlink_target: "egl/libq3dtools_adreno.so",
-}
-
-install_symlink {
     name: "mvenus_adreno_egl_lib64_symlink",
     vendor: true,
     installed_location: "lib64/libEGL_adreno.so",
@@ -71,34 +50,6 @@ install_symlink {
     vendor: true,
     installed_location: "firmware/wlan/qca_cld/adrastea/wlan_mac.bin",
     symlink_target: "/mnt/vendor/persist/adrastea/wlan_mac.bin",
-}
-
-install_symlink {
-    name: "mvenus_wlan_qca6490_cfg_symlink",
-    vendor: true,
-    installed_location: "firmware/wlan/qca_cld/qca6490/WCNSS_qcom_cfg.ini",
-    symlink_target: "/vendor/etc/wifi/qca6490/WCNSS_qcom_cfg.ini",
-}
-
-install_symlink {
-    name: "mvenus_wlan_qca6490_mac_symlink",
-    vendor: true,
-    installed_location: "firmware/wlan/qca_cld/qca6490/wlan_mac.bin",
-    symlink_target: "/mnt/vendor/persist/qca6490/wlan_mac.bin",
-}
-
-install_symlink {
-    name: "mvenus_wlan_qca6750_cfg_symlink",
-    vendor: true,
-    installed_location: "firmware/wlan/qca_cld/qca6750/WCNSS_qcom_cfg.ini",
-    symlink_target: "/vendor/etc/wifi/qca6750/WCNSS_qcom_cfg.ini",
-}
-
-install_symlink {
-    name: "mvenus_wlan_qca6750_mac_symlink",
-    vendor: true,
-    installed_location: "firmware/wlan/qca_cld/qca6750/wlan_mac.bin",
-    symlink_target: "/mnt/vendor/persist/qca6750/wlan_mac.bin",
 }
 
 install_symlink {

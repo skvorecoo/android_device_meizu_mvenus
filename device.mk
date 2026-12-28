@@ -100,18 +100,11 @@ PRODUCT_PACKAGES += \
 # Vendor symlinks
 PRODUCT_PACKAGES += \
     CneApp.libvndfwk_detect_jni.qti_vendor_symlink \
-    mvenus_adreno_egl_lib_symlink \
-    mvenus_adreno_glesv2_lib_symlink \
-    mvenus_adreno_q3dtools_lib_symlink \
     mvenus_adreno_egl_lib64_symlink \
     mvenus_adreno_glesv2_lib64_symlink \
     mvenus_adreno_q3dtools_lib64_symlink \
     mvenus_wlan_adrastea_cfg_symlink \
     mvenus_wlan_adrastea_mac_symlink \
-    mvenus_wlan_qca6490_cfg_symlink \
-    mvenus_wlan_qca6490_mac_symlink \
-    mvenus_wlan_qca6750_cfg_symlink \
-    mvenus_wlan_qca6750_mac_symlink \
     mvenus_wlanmdsp_otaupdate_symlink
 
 # The current CAF thermal service is AIDL; Flyme ships the HIDL 2.0 binary.
