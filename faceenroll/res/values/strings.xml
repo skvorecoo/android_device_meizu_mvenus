@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Face Enroll</string>
+    <string name="face_enroll_title">Look at the camera</string>
+    <string name="face_enroll_subtitle">Hold your phone at eye level and keep your face inside the circle</string>
+    <string name="face_enroll_cancel">Cancel</string>
+    <string name="face_enroll_error_title">Face enrollment failed</string>
+    <string name="face_enroll_error_generic">Unable to enroll your face. Please try again.</string>
+    <string name="face_enroll_error_timeout">Enrollment timed out. Please try again.</string>
+    <string name="face_enroll_ok">OK</string>
+</resources>
