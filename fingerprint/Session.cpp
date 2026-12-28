@@ -49,7 +49,8 @@ constexpr auto kAodEarlyUpGuard = 500ms;
 constexpr auto kAodEarlyUpTimeout = 600ms;
 // A synthetic DOWN can outlive a touch Goodix discarded before authentication.
 // On mvenus START normally follows the LHBM write by 30-39 ms.
-constexpr auto kSyntheticStartTimeout = 300ms;
+constexpr auto kSyntheticStartTimeout = 200ms;
+constexpr auto kStaleSyntheticGuard = 3500ms;
 constexpr auto kAodReleaseTimeout = 1500ms;
 constexpr auto kAodCaptureTimeout = 5000ms;
 constexpr auto kCancelTimeout = 2000ms;
@@ -750,10 +751,18 @@ ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod, int64_t 
     if (mClosed || (mOperation != Operation::Enroll && mOperation != Operation::Authenticate)) {
         return ScopedAStatus::ok();
     }
+    const auto now = std::chrono::steady_clock::now();
+    if (pointerId != -1) {
+        mLastPhysicalTouch = now;
+    } else if (mLastPhysicalTouch.time_since_epoch().count() != 0 &&
+               now < mLastPhysicalTouch + kStaleSyntheticGuard) {
+        ALOGD("Ignoring stale synthetic AOD pointer -1 after recent physical touch");
+        return ScopedAStatus::ok();
+    }
     ++mLhbmGeneration;
     mPointerId = pointerId;
     mGestureStart = gestureStart;
-    illuminatePointer(isAod, std::chrono::steady_clock::now());
+    illuminatePointer(isAod, now);
     return ScopedAStatus::ok();
 }
 
@@ -792,6 +801,9 @@ void Session::illuminatePointer(bool isAod, std::chrono::steady_clock::time_poin
 ScopedAStatus Session::handlePointerUp(int32_t pointerId, bool isAod, int64_t gestureStart) {
     std::lock_guard lock(mLock);
     if (mClosed) return ScopedAStatus::ok();
+    if (pointerId != -1) {
+        mLastPhysicalTouch = std::chrono::steady_clock::now();
+    }
     // SystemUI can switch the finger over the sensor without another DOWN.
     // Conversely a later gesture can reuse the same MotionEvent pointer ID.
     const bool hasGesture = gestureStart > 0 && mGestureStart > 0;

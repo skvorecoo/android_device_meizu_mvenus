@@ -109,6 +109,7 @@ class Session final : public fingerprint::BnSession {
     int64_t mGestureStart = 0;
     uint64_t mLhbmGeneration = 0;
     std::chrono::steady_clock::time_point mLitSince;
+    std::chrono::steady_clock::time_point mLastPhysicalTouch{};
 };
 
 }  // namespace mvenus
