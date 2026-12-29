@@ -24,6 +24,75 @@
           }
         }
       ]
+    },
+    {
+      "Name": "PreferIdleSet",
+      "Actions": [
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_wake_up_idle",
+            "Value": "<pid> 1"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SCHED_QOS_SENSITIVE_STANDARD",
+      "Actions": [
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_wake_up_idle",
+            "Value": "<pid> 1"
+          }
+        },
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_pipeline",
+            "Value": "<pid> 0"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SCHED_QOS_SENSITIVE_EXTREME",
+      "Actions": [
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_wake_up_idle",
+            "Value": "<pid> 1"
+          }
+        },
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_pipeline",
+            "Value": "<pid> 1"
+          }
+        }
+      ]
+    },
+    {
+      "Name": "SCHED_QOS_NONE",
+      "Actions": [
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_wake_up_idle",
+            "Value": "<pid> 0"
+          }
+        },
+        {
+          "Name": "WriteFile",
+          "Params": {
+            "FilePath": "/proc/sys/walt/sched_pipeline",
+            "Value": "<pid> 0"
+          }
+        }
+      ]
     }
   ],
   "AggregateProfiles": []

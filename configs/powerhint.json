@@ -142,8 +142,8 @@
       "Name": "SchedBoost",
       "Path": "/proc/sys/walt/sched_boost",
       "Values": [
-        "2",
         "1",
+        "2",
         "0"
       ],
       "ResetOnInit": true
@@ -571,8 +571,8 @@
     {
       "PowerHint": "LAUNCH",
       "Node": "SchedBoost",
-      "Duration": 3000,
-      "Value": "2"
+      "Duration": 500,
+      "Value": "1"
     },
     {
       "PowerHint": "LAUNCH",
