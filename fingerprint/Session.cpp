@@ -18,9 +18,11 @@
 #include <array>
 #include <cerrno>
 #include <condition_variable>
+#include <cstdlib>
 #include <cstring>
 #include <deque>
 #include <functional>
+#include <string>
 #include <thread>
 
 namespace mvenus {
@@ -41,6 +43,12 @@ struct GoodixEvent {
 
 namespace {
 constexpr char kLhbm[] = "/sys/class/meizu/lcm/display/Lhbm";
+constexpr char kPowerMode[] = "/sys/kernel/display_drivers/power_mode";
+// Wait briefly for dsi_panel_set_nolp (LP1/LP2 -> ON) before asserting LHBM so
+// msm_drm does not send DSI_CMD_SET_NOLP a second time on top of active LHBM
+// and corrupt ILI7838E gamma/DEMURA state.
+constexpr auto kAodExitRetryInterval = 10ms;
+constexpr auto kAodExitTimeout = 80ms;
 // A cold panel takes about 220 ms to wake. Goodix polls Lhbm_state for ~1 s.
 constexpr auto kPanelWakeDelay = 200ms;
 constexpr auto kPanelRetryInterval = 40ms;
@@ -765,13 +773,41 @@ ScopedAStatus Session::handlePointerDown(int32_t pointerId, bool isAod, int64_t 
     return ScopedAStatus::ok();
 }
 
+static bool isPanelInAod() {
+    std::string value;
+    if (!android::base::ReadFileToString(kPowerMode, &value)) {
+        return false;
+    }
+    char* end = nullptr;
+    const long mode = std::strtol(value.c_str(), &end, 10);
+    return end != value.c_str() && (mode == 1 || mode == 2);
+}
+
 void Session::illuminatePointer(bool isAod, std::chrono::steady_clock::time_point started) {
+    const auto now = std::chrono::steady_clock::now();
+    if (!mLit && isPanelInAod() && now < started + kAodExitTimeout) {
+        if (now == started) {
+            ALOGD("Deferring LHBM until panel exits AOD");
+        }
+        const auto next = std::min(now + kAodExitRetryInterval, started + kAodExitTimeout);
+        lhbmTimer().schedule(
+                [target = std::weak_ptr<Session>(ref<Session>()), generation = mLhbmGeneration,
+                 isAod, started] {
+                    if (auto session = target.lock()) {
+                        std::lock_guard guard(session->mLock);
+                        if (session->mClosed || session->mLhbmGeneration != generation) return;
+                        session->illuminatePointer(isAod, started);
+                    }
+                },
+                next);
+        return;
+    }
     // SystemUI can send a synthetic DOWN before SurfaceFlinger powers up the
     // panel. Retry EINVAL on the timer thread, leaving Binder free to cancel.
     const int error = setLhbm(true);
     if (error != 0) {
-        const auto now = std::chrono::steady_clock::now();
-        const auto next = std::max(started + kPanelWakeDelay, now + kPanelRetryInterval);
+        const auto retryNow = std::chrono::steady_clock::now();
+        const auto next = std::max(started + kPanelWakeDelay, retryNow + kPanelRetryInterval);
         if (!isAod || error != EINVAL || next > started + kPanelWakeTimeout) {
             ALOGE("Enable LHBM: %s", strerror(error));
             return;
