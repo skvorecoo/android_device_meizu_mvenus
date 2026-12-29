@@ -101,6 +101,8 @@
     <bool name="config_allowAutoBrightnessWhileDozing">true</bool>
     <bool name="config_allowNormalBrightnessForDozePolicy">true</bool>
     <bool name="config_displayBrightnessBucketsInDoze">true</bool>
+    <bool name="config_powerDecoupleAutoSuspendModeFromDisplay">true</bool>
+    <bool name="config_powerDecoupleInteractiveModeFromDisplay">true</bool>
     <item name="config_screenBrightnessDozeFloat" format="float" type="dimen">0.011</item>
     <bool name="config_dozePulsePickup">true</bool>
     <string name="config_dozeDoubleTapSensorType" translatable="false">org.lineageos.sensor.double_tap</string>
