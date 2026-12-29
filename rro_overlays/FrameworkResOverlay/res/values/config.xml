@@ -110,6 +110,9 @@
     <bool name="config_screen_off_udfps_enabled">true</bool>
     <bool name="config_screen_off_udfps_default_on">true</bool>
 
+    <!-- Stay on lock screen after face unlock by default -->
+    <bool name="config_faceAuthDismissesKeyguard">false</bool>
+
     <!-- Built-in display cutout (factory Flyme 11.0.6.1G path for M431Q).
          The approximation rect is 25px taller than the factory 100px so the
          reported cutout inset keeps content further from the camera. -->
