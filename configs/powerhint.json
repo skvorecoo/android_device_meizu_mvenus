@@ -112,11 +112,10 @@
       "Name": "UclampTAMin",
       "Path": "/dev/cpuctl/top-app/cpu.uclamp.min",
       "Values": [
-        "0",
         "30",
-        "50"
+        "15",
+        "0"
       ],
-      "DefaultIndex": 0,
       "ResetOnInit": true
     },
     {
@@ -132,10 +131,9 @@
       "Name": "UclampFGMin",
       "Path": "/dev/cpuctl/foreground/cpu.uclamp.min",
       "Values": [
-        "0",
-        "50"
+        "20",
+        "0"
       ],
-      "DefaultIndex": 0,
       "ResetOnInit": true
     },
     {
@@ -362,13 +360,13 @@
       "PowerHint": "INTERACTION",
       "Node": "CPULittleClusterMinFreq",
       "Duration": 0,
-      "Value": "1651200"
+      "Value": "940800"
     },
     {
       "PowerHint": "INTERACTION",
       "Node": "CPUBigClusterMinFreq",
       "Duration": 0,
-      "Value": "1497600"
+      "Value": "1190400"
     },
     {
       "PowerHint": "INTERACTION",
@@ -380,7 +378,7 @@
       "PowerHint": "INTERACTION",
       "Node": "UclampTAMin",
       "Duration": 0,
-      "Value": "30"
+      "Value": "15"
     },
     {
       "PowerHint": "INTERACTION",
@@ -440,43 +438,43 @@
       "PowerHint": "INTERACTION",
       "Node": "CPUBWMinFreq",
       "Duration": 0,
-      "Value": "1555000"
+      "Value": "1353600"
     },
     {
       "PowerHint": "INTERACTION",
       "Node": "L3MinFreq",
       "Duration": 0,
-      "Value": "940800"
+      "Value": "806400"
     },
     {
       "PowerHint": "INTERACTION",
       "Node": "GPUMinFreq",
       "Duration": 0,
-      "Value": "500000000"
+      "Value": "345000000"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
       "Node": "CPUBigClusterMinFreq",
-      "Duration": 100,
-      "Value": "1497600"
+      "Duration": 80,
+      "Value": "1190400"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
       "Node": "UclampTAMin",
-      "Duration": 100,
-      "Value": "30"
+      "Duration": 80,
+      "Value": "15"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
       "Node": "UclampTALatency",
-      "Duration": 100,
+      "Duration": 80,
       "Value": "1"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
       "Node": "GPUMinFreq",
-      "Duration": 100,
-      "Value": "500000000"
+      "Duration": 80,
+      "Value": "345000000"
     },
     {
       "PowerHint": "INTERACTIVE",
@@ -517,86 +515,68 @@
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBigClusterMinFreq",
-      "Duration": 3000,
-      "Value": "2400000"
+      "Duration": 1000,
+      "Value": "1900800"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPULittleClusterMinFreq",
-      "Duration": 3000,
-      "Value": "1958400"
+      "Duration": 1000,
+      "Value": "1324800"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "UclampTAMin",
-      "Duration": 3000,
-      "Value": "50"
+      "Duration": 1000,
+      "Value": "30"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "UclampFGMin",
-      "Duration": 3000,
-      "Value": "50"
+      "Duration": 1000,
+      "Value": "20"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWHystTriggerCount",
-      "Duration": 3000,
+      "Duration": 1000,
       "Value": "0"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWHystLength",
-      "Duration": 3000,
+      "Duration": 1000,
       "Value": "0"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWHistMemory",
-      "Duration": 3000,
+      "Duration": 1000,
       "Value": "0"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWMinFreq",
-      "Duration": 3000,
-      "Value": "2092000"
+      "Duration": 1000,
+      "Value": "1555000"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "L3MinFreq",
-      "Duration": 3000,
-      "Value": "1440000"
+      "Duration": 1000,
+      "Value": "940800"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "SchedBoost",
-      "Duration": 500,
-      "Value": "1"
+      "Duration": 1000,
+      "Value": "2"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "GPUMinFreq",
-      "Duration": 3000,
-      "Value": "600000000"
-    },
-    {
-      "PowerHint": "LAUNCH",
-      "Node": "GPUForceClkOn",
-      "Duration": 3000,
-      "Value": "1"
-    },
-    {
-      "PowerHint": "LAUNCH",
-      "Node": "GPUForceRailOn",
-      "Duration": 3000,
-      "Value": "1"
-    },
-    {
-      "PowerHint": "LAUNCH",
-      "Node": "GPUIdleTimer",
-      "Duration": 3000,
-      "Value": "10000"
+      "Duration": 1000,
+      "Value": "345000000"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",

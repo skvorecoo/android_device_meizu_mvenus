@@ -4,6 +4,10 @@
 #
 
 on property:vendor.post_boot.parsed=1
+    # Disable stock Flyme max-freq kernel input_boost (1958/2400 MHz for 40 ms
+    # every 150 ms); touch responsiveness is managed by PowerHAL + ADPF WALT.
+    write /proc/sys/walt/input_boost/input_boost_freq "0 0 0 0 0 0 0 0"
+    write /proc/sys/walt/input_boost/input_boost_ms 0
     setprop vendor.powerhal.init 1
 
 # Keep HWC off the little-only system-background cpuset (0-3) so
