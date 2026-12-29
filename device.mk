@@ -61,6 +61,7 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
+    $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json \
     $(LOCAL_PATH)/rootdir/etc/init.mvenus.power.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.mvenus.power.rc
 
 # Sensors (Multi-HAL 2.1, pickup wrapper, and screen-off UDFPS sub-HAL)

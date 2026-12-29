@@ -5,3 +5,16 @@
 
 on property:vendor.post_boot.parsed=1
     setprop vendor.powerhal.init 1
+
+# Keep HWC off the little-only system-background cpuset (0-3) so
+# ValidateDisplay and AtomicCommit can use big cores during animations.
+service vendor.qti.hardware.display.composer /vendor/bin/hw/vendor.qti.hardware.display.composer-service
+    override
+    class hal animation
+    user system
+    group graphics drmrpc
+    capabilities SYS_NICE
+    onrestart restart surfaceflinger
+    onrestart restart feature_enabler_client
+    socket pps stream 0660 system system
+    task_profiles ProcessCapacityMax HighPerformance
