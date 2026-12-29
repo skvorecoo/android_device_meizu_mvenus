@@ -33,20 +33,6 @@ cc_library_shared {
 }
 
 cc_library_shared {
-    name: "android.hardware.light-V1-ndk_platform",
-    shared_libs: ["android.hardware.light-V1-ndk"],
-    system_ext_specific: true,
-    vendor_available: true,
-}
-
-cc_library_shared {
-    name: "android.hardware.power-V1-ndk_platform",
-    shared_libs: ["android.hardware.power-V1-ndk"],
-    system_ext_specific: true,
-    vendor_available: true,
-}
-
-cc_library_shared {
     name: "android.hardware.security.keymint-V1-ndk_platform",
     shared_libs: ["android.hardware.security.keymint-V1-ndk"],
     system_ext_specific: true,

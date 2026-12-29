@@ -37,6 +37,13 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/qcom-caf/common/memtrack \
     vendor/qcom/opensource/usb/etc
 
+# Firmware mount points
+PRODUCT_PACKAGES += \
+    vendor_bt_firmware_mountpoint \
+    vendor_dsp_mountpoint \
+    vendor_firmware_mnt_mountpoint \
+    vendor_vm-system_mountpoint
+
 # Display
 TARGET_SCREEN_WIDTH := 1264
 TARGET_SCREEN_HEIGHT := 2780
@@ -71,7 +78,6 @@ PRODUCT_PACKAGES += mvenus_gsi_avb_keys
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.default:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.default \
     $(LOCAL_PATH)/rootdir/etc/fstab.default:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.default \
-    $(LOCAL_PATH)/rootdir/etc/fstab.emmc:$(TARGET_COPY_OUT_VENDOR_RAMDISK)/first_stage_ramdisk/fstab.emmc \
     $(LOCAL_PATH)/rootdir/etc/init.qcom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qcom.rc \
     $(LOCAL_PATH)/rootdir/etc/init.qti.kernel.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qti.kernel.rc \
     $(LOCAL_PATH)/rootdir/etc/init.target.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.target.rc \
@@ -146,50 +152,16 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.pal@1.0 \
     vendor.qti.hardware.pal@1.0-impl
 
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/vendor.qti.audio-adsprpc-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.qti.audio-adsprpc-service.rc \
-    $(LOCAL_PATH)/rootdir/etc/vendor.qti.hardware.AGMIPC@1.0-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/vendor.qti.hardware.AGMIPC@1.0-service.rc
-
 # Audio - vendor modules
 PRODUCT_PACKAGES += \
     android.hardware.audio.common-util.vendor \
-    android.hardware.audio.common@2.0-util.vendor \
-    android.hardware.audio.common@4.0-util.vendor \
-    android.hardware.audio.common@4.0.vendor \
-    android.hardware.audio.common@5.0-util.vendor \
     android.hardware.audio.common@5.0.vendor \
-    android.hardware.audio.common@6.0-util.vendor \
-    android.hardware.audio.common@6.0.vendor \
     android.hardware.audio.common@7.0-enums.vendor \
     android.hardware.audio.common@7.0-util.vendor \
     android.hardware.audio.common@7.0.vendor \
-    android.hardware.audio.effect@2.0-impl \
-    android.hardware.audio.effect@2.0-util.vendor \
-    android.hardware.audio.effect@2.0.vendor \
-    android.hardware.audio.effect@4.0-impl \
-    android.hardware.audio.effect@4.0-util.vendor \
-    android.hardware.audio.effect@4.0.vendor \
-    android.hardware.audio.effect@5.0-impl \
-    android.hardware.audio.effect@5.0-util.vendor \
-    android.hardware.audio.effect@5.0.vendor \
-    android.hardware.audio.effect@6.0-impl \
-    android.hardware.audio.effect@6.0-util.vendor \
-    android.hardware.audio.effect@6.0.vendor \
     android.hardware.audio.effect@7.0-impl \
     android.hardware.audio.effect@7.0-util.vendor \
     android.hardware.audio.effect@7.0.vendor \
-    android.hardware.audio@2.0-impl \
-    android.hardware.audio@2.0-util.vendor \
-    android.hardware.audio@2.0.vendor \
-    android.hardware.audio@4.0-impl \
-    android.hardware.audio@4.0-util.vendor \
-    android.hardware.audio@4.0.vendor \
-    android.hardware.audio@5.0-impl \
-    android.hardware.audio@5.0-util.vendor \
-    android.hardware.audio@5.0.vendor \
-    android.hardware.audio@6.0-impl \
-    android.hardware.audio@6.0-util.vendor \
-    android.hardware.audio@6.0.vendor \
     android.hardware.audio@7.0-impl \
     android.hardware.audio@7.0-util.vendor \
     android.hardware.audio@7.0.vendor \
@@ -197,7 +169,6 @@ PRODUCT_PACKAGES += \
     android.hardware.bluetooth.audio@2.0.vendor \
     android.hardware.bluetooth.audio@2.1.vendor \
     android.hardware.soundtrigger@2.1.vendor \
-    android.hardware.soundtrigger@2.2-impl \
     android.hardware.soundtrigger@2.2.vendor \
     android.hardware.soundtrigger@2.3-impl \
     android.hardware.soundtrigger@2.3.vendor \
@@ -255,8 +226,7 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.5.vendor \
     android.hardware.camera.provider@2.6.vendor \
     android.hardware.camera.provider@2.7.vendor \
-    camera.device@1.0-impl \
-    vendor.qti.hardware.camera.device@1.0.vendor \
+    libcamera_metadata.vendor \
     vendor.qti.hardware.camera.postproc@1.0.vendor
 
 # Common - vendor modules
@@ -268,15 +238,12 @@ PRODUCT_PACKAGES += \
     android.hardware.boot-service.qti \
     android.hardware.boot@1.2.vendor \
     android.hardware.common-V2-ndk_platform.vendor \
-    android.hardware.light-V1-ndk_platform.vendor \
     android.hidl.allocator@1.0.vendor \
-    android.hidl.memory.block@1.0.vendor \
     checkpoint_gc \
     libapexsupport.vendor \
     libbase_shim:64 \
     libhidlbase_shim:64 \
     libtinyxml2-v34 \
-    android.hardware.power-V1-ndk_platform.vendor \
     libbinderdebug.vendor \
     libexif.vendor \
     libft2.vendor \
@@ -297,15 +264,12 @@ PRODUCT_PACKAGES += \
     libvndfwk_detect_jni.qti.vendor \
     libvndfwk_detect_jni.qti_vendor \
     libyuv.vendor \
-    libz_stable.vendor \
-    local_time.default \
     mkshrc_vendor \
     vendor.qti.hardware.capabilityconfigstore@1.0.vendor \
     vendor.qti.hardware.memtrack-service \
     vendor.qti.hardware.servicetracker@1.0.vendor \
     vendor.qti.hardware.servicetracker@1.1.vendor \
     vendor.qti.hardware.servicetracker@1.2.vendor \
-    vendor.qti.hardware.systemhelper@1.0.vendor \
     vndservice \
     vndservicemanager
 
@@ -315,7 +279,6 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.composer@2.2.vendor \
     android.hardware.graphics.composer@2.3.vendor \
     android.hardware.graphics.composer@2.4.vendor \
-    android.hardware.renderscript@1.0-impl \
     libdrm.vendor \
     vendor.display.config@1.0.vendor \
     vendor.display.config@1.1.vendor \
@@ -330,17 +293,13 @@ PRODUCT_PACKAGES += \
     vendor.display.config@1.8.vendor \
     vendor.display.config@1.9.vendor \
     vendor.display.config@2.0.vendor \
-    vendor.qti.hardware.display.allocator@1.0.vendor \
     vendor.qti.hardware.display.allocator@3.0.vendor \
     vendor.qti.hardware.display.allocator@4.0.vendor \
     vendor.qti.hardware.display.composer-service.xml \
-    vendor.qti.hardware.display.composer@1.0.vendor \
-    vendor.qti.hardware.display.composer@2.0.vendor \
     vendor.qti.hardware.display.composer@3.0.vendor \
     vendor.qti.hardware.display.composer@3.1.vendor \
     vendor.qti.hardware.display.demura@2.0.vendor \
     vendor.qti.hardware.display.mapper@1.0.vendor \
-    vendor.qti.hardware.display.mapper@1.1.vendor \
     vendor.qti.hardware.display.mapper@2.0.vendor \
     vendor.qti.hardware.display.mapper@3.0.vendor \
     vendor.qti.hardware.display.mapper@4.0.vendor \
@@ -443,9 +402,11 @@ PRODUCT_PACKAGES += \
     qti_telephony_hidl_wrapper.xml \
     qti_telephony_utils.xml
 
+# Match the Qualcomm KeyMint V1 HAL.
+PRODUCT_PACKAGES += android.hardware.hardware_keystore_V1.xml
+
 # Security - vendor modules
 PRODUCT_PACKAGES += \
-    android.hardware.authsecret@1.0.vendor \
     android.hardware.gatekeeper@1.0.vendor \
     android.hardware.keymaster-V3-ndk_platform.vendor \
     android.hardware.keymaster@3.0.vendor \
