@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: The LineageOS Project
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Launch device FaceEnrollActivity so the Face HAL controls the camera preview surface. -->
+    <string name="config_face_enroll" translatable="false">org.lineageos.mvenus.faceenroll/.FaceEnrollActivity</string>
+    <bool name="config_face_education_use_lottie">true</bool>
+</resources>

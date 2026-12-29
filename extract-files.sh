@@ -92,6 +92,29 @@ function blob_fixup() {
         vendor/etc/vintf/manifest/c2_manifest_vendor.xml)
             sed -ni '/dolby/!p' "${2}"
             ;;
+        vendor/etc/display/qdcm_calib_data_ili7838e_amoled_cmd_mode_dsi_panel_with_DSC.json)
+            # Add standard RenderIntent 1 (COLORIMETRIC) sRGB/P3 modes so SDM/HWC
+            # does not spam errors when SurfaceFlinger selects default sRGB intent 0.
+            python3 - "${2}" <<'EOF'
+import copy, json, sys
+path = sys.argv[1]
+with open(path, 'r', encoding='utf-8') as f:
+    data = json.loads(f.read(), strict=False)
+panel = data['ili7838e_amoled_cmd_mode_dsi_panel_with_DSC']
+changed = False
+for std_name, src_name in (('sRGB', 'D65-sRGB'), ('P3', 'D65-P3')):
+    if std_name not in panel and src_name in panel:
+        entry = copy.deepcopy(panel[src_name])
+        entry['Applicability']['RenderIntent'] = 1
+        entry['Applicability']['RenderIntentName'] = 'Standard'
+        panel[std_name] = entry
+        changed = True
+if changed:
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(data, f, separators=(',', ':'))
+        f.write('\n')
+EOF
+            ;;
     esac || {
         echo "ERROR: Fixup failed for ${1}" >&2
         exit 1

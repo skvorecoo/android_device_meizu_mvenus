@@ -561,6 +561,7 @@ PRODUCT_PACKAGES += \
     CarrierConfigOverlay \
     FrameworkResOverlay \
     MvenusFaceEnroll \
+    SettingsFaceOverlay \
     SettingsOverlay \
     SystemUIOverlay \
     TelephonyOverlay \
