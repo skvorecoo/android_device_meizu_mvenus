@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<!--
+  Enforce a 60 Hz physical/render floor on the built-in ILI7838E panel in
+  state 0 (DEFAULT) via PRIORITY_LAYOUT_LIMITED_REFRESH_RATE so apps
+  requesting a preferred mode above peak_refresh_rate (e.g. Flutter 144 Hz
+  when user peak is 90 Hz) cannot drop min_refresh_rate down to the panel's
+  30 Hz mode. AOD (DOZE/LP1/LP2) is unaffected.
+-->
+<layouts>
+    <layout>
+        <state>0</state>
+        <display enabled="true" defaultDisplay="true" refreshRateZoneId="no30hz">
+            <address>4630947233747351938</address>
+        </display>
+    </layout>
+</layouts>

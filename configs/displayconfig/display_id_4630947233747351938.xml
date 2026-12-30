@@ -93,4 +93,14 @@
             </map>
         </luxToBrightnessMapping>
     </autoBrightness>
+    <refreshRate>
+        <refreshRateZoneProfiles>
+            <refreshRateZoneProfile id="no30hz">
+                <refreshRateRange>
+                    <minimum>60</minimum>
+                    <maximum>144</maximum>
+                </refreshRateRange>
+            </refreshRateZoneProfile>
+        </refreshRateZoneProfiles>
+    </refreshRate>
 </displayConfiguration>
