@@ -59,16 +59,15 @@ fi
 function blob_fixup() {
     case "${1}" in
         # Flyme allocates TinyXML2 objects using the Android 14 class layout.
-        vendor/bin/poweropt-service|vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|\
+        vendor/bin/hw/vendor.qti.camera.provider@2.7-service_64|\
         vendor/lib*/camx.device@*.so|vendor/lib*/camx.provider@*.so|\
-        vendor/lib*/libapengine.so|vendor/lib*/libdpps.so|vendor/lib*/libgamepoweroptfeature.so|\
-        vendor/lib*/liblearningmodule.so|vendor/lib*/libpowercallback.so|vendor/lib*/libpowercore.so|\
-        vendor/lib*/libpsmoptfeature.so|vendor/lib*/libsnapdragoncolor-manager.so|\
-        vendor/lib*/libstandbyfeature.so|\
-        vendor/lib*/libvendorscenariopoweroptfeature.so|vendor/lib*/libvideooptfeature.so)
+        vendor/lib*/libdpps.so|vendor/lib*/libsnapdragoncolor-manager.so)
             if grep -aqF 'libtinyxml2.so' "${2}"; then
                 "${PATCHELF_0_17_2}" --replace-needed libtinyxml2.so libtinyxml2-v34.so "${2}"
             fi
+            ;;
+        vendor/etc/public.libraries.txt)
+            sed -i '/^libqti-perfd-client\.so$/d' "${2}"
             ;;
         vendor/bin/qguard)
             grep -aqF 'libbase_shim.so' "${2}" || "${PATCHELF_0_17_2}" --add-needed libbase_shim.so "${2}"
