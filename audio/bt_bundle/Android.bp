@@ -1,5 +1,5 @@
 // CAF PAL plugins/codecs, c6f8e48dd5de9b4ed07b697ec4e7329e98d42e69.
-// The rest of CAF audio is excluded while Flyme PAL and AGM own those paths.
+// Build the HIDL-compatible codec bundle alongside the source-built PAL and AGM.
 cc_library_shared {
     name: "lib_bt_bundle_mvenus",
     stem: "lib_bt_bundle",

@@ -433,37 +433,15 @@ PRODUCT_PACKAGES += \
 
 # USB - vendor modules
 PRODUCT_PACKAGES += \
-    android.hardware.usb@1.0.vendor \
-    android.hardware.usb@1.1.vendor \
-    android.hardware.usb@1.2.vendor \
     android.hardware.usb-service.qti \
     init.qcom.usb.rc \
     init.qcom.usb.sh
 
-# Wi-Fi - vendor modules
+# Legacy Wi-Fi interfaces required by libcne and libkeystore-wifi-hidl.
 PRODUCT_PACKAGES += \
     android.hardware.wifi.hostapd@1.0.vendor \
-    android.hardware.wifi.hostapd@1.1.vendor \
-    android.hardware.wifi.hostapd@1.2.vendor \
-    android.hardware.wifi.hostapd@1.3.vendor \
     android.hardware.wifi.supplicant@1.0.vendor \
-    android.hardware.wifi.supplicant@1.1.vendor \
-    android.hardware.wifi.supplicant@1.2.vendor \
-    android.hardware.wifi.supplicant@1.3.vendor \
-    android.hardware.wifi.supplicant@1.4.vendor \
-    android.hardware.wifi@1.0.vendor \
-    android.hardware.wifi@1.1.vendor \
-    android.hardware.wifi@1.2.vendor \
-    android.hardware.wifi@1.3.vendor \
-    android.hardware.wifi@1.4.vendor \
-    android.hardware.wifi@1.5.vendor \
-    android.system.wifi.keystore@1.0.vendor \
-    vendor.qti.hardware.wifi.hostapd@1.0.vendor \
-    vendor.qti.hardware.wifi.hostapd@1.1.vendor \
-    vendor.qti.hardware.wifi.hostapd@1.2.vendor \
-    vendor.qti.hardware.wifi.supplicant@2.0.vendor \
-    vendor.qti.hardware.wifi.supplicant@2.1.vendor \
-    vendor.qti.hardware.wifi.supplicant@2.2.vendor
+    android.system.wifi.keystore@1.0.vendor
 
 # A/B OTA update engine
 PRODUCT_BUILD_GENERIC_OTA_PACKAGE := true
@@ -480,7 +458,7 @@ AB_OTA_POSTINSTALL_CONFIG += \
     FILESYSTEM_TYPE_system=ext4 \
     POSTINSTALL_OPTIONAL_system=true
 
-# Bluetooth profiles (Android 14)
+# Bluetooth profiles
 PRODUCT_PRODUCT_PROPERTIES += \
     bluetooth.profile.asha.central.enabled?=true \
     bluetooth.profile.a2dp.source.enabled?=true \
@@ -498,15 +476,6 @@ PRODUCT_PRODUCT_PROPERTIES += \
     bluetooth.profile.sap.server.enabled?=true \
     ro.bluetooth.a2dp_offload.supported=true \
     persist.bluetooth.a2dp_offload.disabled=false
-
-# Bluetooth LE Audio offload
-PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    bluetooth.leaudio.dual_bidirection_swb.supported=true \
-    persist.bluetooth.leaudio.allow.multiple.context=false \
-    persist.bluetooth.leaudio.bypass_allow_list=true \
-    persist.bluetooth.leaudio.notify.idle.during.call=true \
-    persist.bluetooth.leaudio_offload.disabled=false \
-    ro.bluetooth.leaudio_offload.supported=true
 
 # Telephony (5G NR, VoLTE, VoWiFi, DSDS)
 PRODUCT_PRODUCT_PROPERTIES += \

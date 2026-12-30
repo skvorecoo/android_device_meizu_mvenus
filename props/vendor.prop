@@ -35,7 +35,6 @@ ro.vendor.beluga.t=0x240
 ro.vendor.extension_library=libqti-perfd-client.so
 wifi.aware.interface=wifi-aware0
 ro.incremental.enable=yes
-vendor.meizu.ifaa.version=4
 ro.vendor.qspm.enable=true
 persist.vendor.radio.enableadvancedscan=true
 # init.class_main.sh starts DataQTI and ADPL in concurrent mode.

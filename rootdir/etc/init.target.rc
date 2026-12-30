@@ -89,9 +89,6 @@ on post-fs-data
     # Enable WLAN cold boot calibration
     write /sys/kernel/cnss/fs_ready 1
 
-    # Create xm_kelog directory
-    mkdir /data/vendor/xm_kelog 0770 root system
-
     # change rstinfo interface files owner & group. bsp-stability{@
     chown system system /sys/rstinfo/rstinfo_enable
     restorecon /sys/rstinfo/rstinfo_enable
@@ -104,7 +101,6 @@ on post-fs-data
     chown system system /proc/stability/rstssr_times
     chown system system /proc/stability/rstssr_current
     chown system system /proc/stability/rstssr_record
-    chown system system /proc/stability/kelog
     chown system system /proc/stability/rootinfo_cnt
     # trigger rstinfo to load reset_reason
     write /sys/rstinfo/rstinfo_enable 0xff
