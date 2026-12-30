@@ -109,11 +109,20 @@
       "ResetOnInit": true
     },
     {
+      "Name": "CoreCtlGoldMinCpus",
+      "Path": "/sys/devices/system/cpu/cpu4/core_ctl/min_cpus",
+      "Values": [
+        "4",
+        "2"
+      ],
+      "ResetOnInit": true
+    },
+    {
       "Name": "UclampTAMin",
       "Path": "/dev/cpuctl/top-app/cpu.uclamp.min",
       "Values": [
-        "30",
-        "20",
+        "50",
+        "35",
         "0"
       ],
       "ResetOnInit": true
@@ -131,18 +140,7 @@
       "Name": "UclampFGMin",
       "Path": "/dev/cpuctl/foreground/cpu.uclamp.min",
       "Values": [
-        "20",
-        "15",
-        "0"
-      ],
-      "ResetOnInit": true
-    },
-    {
-      "Name": "SchedBoost",
-      "Path": "/proc/sys/walt/sched_boost",
-      "Values": [
-        "1",
-        "2",
+        "50",
         "0"
       ],
       "ResetOnInit": true
@@ -359,39 +357,15 @@
     },
     {
       "PowerHint": "INTERACTION",
-      "Node": "CPULittleClusterMinFreq",
-      "Duration": 0,
-      "Value": "1113600"
-    },
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "CPUBigClusterMinFreq",
-      "Duration": 0,
-      "Value": "1344000"
-    },
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "SchedBoost",
-      "Duration": 0,
-      "Value": "2"
-    },
-    {
-      "PowerHint": "INTERACTION",
       "Node": "UclampTAMin",
       "Duration": 0,
-      "Value": "20"
+      "Value": "35"
     },
     {
       "PowerHint": "INTERACTION",
       "Node": "UclampTALatency",
       "Duration": 0,
       "Value": "1"
-    },
-    {
-      "PowerHint": "INTERACTION",
-      "Node": "UclampFGMin",
-      "Duration": 0,
-      "Value": "15"
     },
     {
       "PowerHint": "INTERACTION",
@@ -445,49 +419,19 @@
       "PowerHint": "INTERACTION",
       "Node": "CPUBWMinFreq",
       "Duration": 0,
-      "Value": "1353600"
+      "Value": "1555000"
     },
     {
       "PowerHint": "INTERACTION",
       "Node": "L3MinFreq",
       "Duration": 0,
-      "Value": "806400"
+      "Value": "940800"
     },
     {
-      "PowerHint": "INTERACTION",
-      "Node": "GPUMinFreq",
+      "PowerHint": "INTERACTIVE",
+      "Node": "CoreCtlGoldMinCpus",
       "Duration": 0,
-      "Value": "500000000"
-    },
-    {
-      "PowerHint": "DISPLAY_UPDATE_IMMINENT",
-      "Node": "CPUBigClusterMinFreq",
-      "Duration": 80,
-      "Value": "1344000"
-    },
-    {
-      "PowerHint": "DISPLAY_UPDATE_IMMINENT",
-      "Node": "UclampTAMin",
-      "Duration": 80,
-      "Value": "20"
-    },
-    {
-      "PowerHint": "DISPLAY_UPDATE_IMMINENT",
-      "Node": "UclampTALatency",
-      "Duration": 80,
-      "Value": "1"
-    },
-    {
-      "PowerHint": "DISPLAY_UPDATE_IMMINENT",
-      "Node": "UclampFGMin",
-      "Duration": 80,
-      "Value": "15"
-    },
-    {
-      "PowerHint": "DISPLAY_UPDATE_IMMINENT",
-      "Node": "GPUMinFreq",
-      "Duration": 80,
-      "Value": "500000000"
+      "Value": "4"
     },
     {
       "PowerHint": "INTERACTIVE",
@@ -528,68 +472,74 @@
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBigClusterMinFreq",
-      "Duration": 1000,
-      "Value": "1900800"
+      "Duration": 1500,
+      "Value": "2400000"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPULittleClusterMinFreq",
-      "Duration": 1000,
-      "Value": "1324800"
+      "Duration": 1500,
+      "Value": "1958400"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "UclampTAMin",
-      "Duration": 1000,
-      "Value": "30"
+      "Duration": 1500,
+      "Value": "50"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "UclampFGMin",
-      "Duration": 1000,
-      "Value": "20"
+      "Duration": 1500,
+      "Value": "50"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWHystTriggerCount",
-      "Duration": 1000,
+      "Duration": 1500,
       "Value": "0"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWHystLength",
-      "Duration": 1000,
+      "Duration": 1500,
       "Value": "0"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWHistMemory",
-      "Duration": 1000,
+      "Duration": 1500,
       "Value": "0"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "CPUBWMinFreq",
-      "Duration": 1000,
-      "Value": "1555000"
+      "Duration": 1500,
+      "Value": "2092000"
     },
     {
       "PowerHint": "LAUNCH",
       "Node": "L3MinFreq",
-      "Duration": 1000,
-      "Value": "940800"
+      "Duration": 1500,
+      "Value": "1440000"
     },
     {
       "PowerHint": "LAUNCH",
-      "Node": "SchedBoost",
-      "Duration": 1000,
-      "Value": "2"
+      "Node": "GPUForceClkOn",
+      "Duration": 1500,
+      "Value": "1"
     },
     {
       "PowerHint": "LAUNCH",
-      "Node": "GPUMinFreq",
-      "Duration": 1000,
-      "Value": "345000000"
+      "Node": "GPUForceRailOn",
+      "Duration": 1500,
+      "Value": "1"
+    },
+    {
+      "PowerHint": "LAUNCH",
+      "Node": "GPUIdleTimer",
+      "Duration": 1500,
+      "Value": "10000"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
@@ -601,7 +551,7 @@
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "GPUMinFreq",
       "Duration": 0,
-      "Value": "600000000"
+      "Value": "500000000"
     },
     {
       "PowerHint": "LOW_POWER",
@@ -644,12 +594,12 @@
       "SamplingWindow_I": 0,
       "SamplingWindow_D": 1,
       "UclampMin_On": true,
-      "UclampMin_Init": 100,
-      "UclampMin_LoadUp": 250,
-      "UclampMin_LoadReset": 350,
-      "UclampMin_High": 640,
+      "UclampMin_Init": 180,
+      "UclampMin_LoadUp": 320,
+      "UclampMin_LoadReset": 380,
+      "UclampMin_High": 800,
       "UclampMin_Low": 0,
-      "ReportingRateLimitNs": 83333333,
+      "ReportingRateLimitNs": 16666666,
       "TargetTimeFactor": 1.0,
       "StaleTimeFactor": 10.0,
       "GpuBoost": false,
@@ -658,8 +608,8 @@
       "HBoostOffMaxAvgDurRatio": 4.0,
       "HBoostSevereJankPidPu": 0.5,
       "HBoostSevereJankThreshold": 2,
-      "HBoostUclampMinCeilingRange": [480, 800],
-      "HBoostUclampMinFloorRange": [200, 400],
+      "HBoostUclampMinCeilingRange": [560, 900],
+      "HBoostUclampMinFloorRange": [250, 480],
       "JankCheckTimeFactor": 1.2,
       "LowFrameRateThreshold": 25,
       "MaxRecordsNum": 50

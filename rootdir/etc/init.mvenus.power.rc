@@ -8,6 +8,9 @@ on property:vendor.post_boot.parsed=1
     # every 150 ms); touch responsiveness is managed by PowerHAL + ADPF WALT.
     write /proc/sys/walt/input_boost/input_boost_freq "0 0 0 0 0 0 0 0"
     write /proc/sys/walt/input_boost/input_boost_ms 0
+    # Remove stock -6% WALT frequency penalty on the Gold cluster so ADPF and
+    # uclamp ramps reach target frequencies without lag.
+    write /sys/devices/system/cpu/cpufreq/policy4/walt/boost 0
     setprop vendor.powerhal.init 1
 
 # Keep HWC off the little-only system-background cpuset (0-3) so
