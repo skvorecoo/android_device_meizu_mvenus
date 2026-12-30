@@ -12,6 +12,7 @@ PRODUCT_SHIPPING_API_LEVEL := 34
 PRODUCT_VENDOR_PROPERTY_BLACKLIST += ro.board.api_level
 PRODUCT_CHARACTERISTICS := nosdcard
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
+PRODUCT_ENABLE_UFFD_GC := true
 
 # Keep recovery separate from the GKI boot and vendor boot images.
 PRODUCT_BUILD_BOOT_IMAGE := true
@@ -49,7 +50,8 @@ TARGET_SCREEN_WIDTH := 1264
 TARGET_SCREEN_HEIGHT := 2780
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/displayconfig/display_id_4630947233747351938.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630947233747351938.xml
+    $(LOCAL_PATH)/configs/displayconfig/display_id_4630947233747351938.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_id_4630947233747351938.xml \
+    $(LOCAL_PATH)/configs/displayconfig/display_layout_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/displayconfig/display_layout_configuration.xml
 
 # Fingerprint
 PRODUCT_PACKAGES += \
@@ -57,7 +59,8 @@ PRODUCT_PACKAGES += \
 
 # Power (LineageOS libperfmgr AIDL + ADPF)
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.lineage-libperfmgr
+    android.hardware.power-service.lineage-libperfmgr \
+    libqti-perfd-client
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
@@ -93,6 +96,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.wifi-service \
     wpa_supplicant \
+    wpa_supplicant.conf \
     wpa_cli \
     hostapd \
     hostapd_cli \
@@ -374,11 +378,7 @@ PRODUCT_PACKAGES += \
     android.hardware.power@1.2.vendor \
     android.hardware.thermal-service.qti \
     android.hardware.thermal@1.0.vendor \
-    android.hardware.thermal@2.0.vendor \
-    vendor.qti.hardware.perf@2.0.vendor \
-    vendor.qti.hardware.perf@2.1.vendor \
-    vendor.qti.hardware.perf@2.2.vendor \
-    vendor.qti.hardware.perf@2.3.vendor
+    android.hardware.thermal@2.0.vendor
 
 # Radio - vendor modules
 PRODUCT_PACKAGES += \
@@ -523,6 +523,7 @@ PRODUCT_PACKAGES += \
     ApertureOverlay \
     CarrierConfigOverlay \
     FrameworkResOverlay \
+    Launcher3OverlayMvenus \
     MvenusFaceEnroll \
     SettingsFaceOverlay \
     SettingsOverlay \

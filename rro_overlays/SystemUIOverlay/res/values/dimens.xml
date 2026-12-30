@@ -9,4 +9,7 @@
 
     <!-- Extra start padding for rounded screen corners -->
     <dimen name="status_bar_padding_start">12dp</dimen>
+
+    <!-- Limit shade blur radius to reduce GPU load during animations -->
+    <dimen name="max_shade_window_blur_radius">15dp</dimen>
 </resources>

@@ -14,4 +14,7 @@
 
     <!-- Guard double-tap wake with proximity sensor to prevent pocket wakes -->
     <bool name="doze_double_tap_proximity_check">true</bool>
+
+    <!-- Enable haptic feedback on SystemUI icon animations -->
+    <bool name="config_vibrateOnIconAnimation">true</bool>
 </resources>

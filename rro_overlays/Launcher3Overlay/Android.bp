@@ -1,0 +1,11 @@
+//
+// SPDX-FileCopyrightText: The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+runtime_resource_overlay {
+    name: "Launcher3OverlayMvenus",
+    theme: "Launcher3OverlayMvenus",
+    sdk_version: "current",
+    vendor: true,
+}

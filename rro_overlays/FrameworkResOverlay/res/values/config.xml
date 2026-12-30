@@ -160,4 +160,29 @@
         <item>EDGE:4093,26280,35040,4096,16384,35040</item>
         <item>GPRS:4092,8760,11680,4096,8760,11680</item>
     </string-array>
+
+    <!-- Faster auto-brightness response (default is 4000/8000 ms) -->
+    <integer name="config_autoBrightnessBrighteningLightDebounce">1000</integer>
+    <integer name="config_autoBrightnessDarkeningLightDebounce">3000</integer>
+
+    <!-- Enable haptic feedback when dragging text selection handles -->
+    <bool name="config_enableHapticTextHandle">true</bool>
+
+    <!-- Enable Adaptive Battery -->
+    <bool name="config_smart_battery_available">true</bool>
+
+    <!-- Enable Sustained Performance Mode (backed by powerhint.json) -->
+    <bool name="config_sustainedPerformanceModeSupported">true</bool>
+
+    <!-- Declare 5G NR SA and NSA device capabilities (SM7435 X62 modem) -->
+    <bool name="config_telephony5gStandalone">true</bool>
+    <bool name="config_telephony5gNonStandalone">true</bool>
+
+    <!-- Pin critical graphics/UI binaries in RAM under memory pressure -->
+    <string-array name="config_defaultPinnerServiceFiles" translatable="false">
+        <item>"/system/bin/surfaceflinger"</item>
+        <item>"/system_ext/priv-app/SystemUI/SystemUI.apk"</item>
+        <item>"/vendor/lib64/libgsl.so"</item>
+        <item>"/vendor/lib64/libCB.so"</item>
+    </string-array>
 </resources>
