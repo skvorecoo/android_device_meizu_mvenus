@@ -170,7 +170,7 @@ PRODUCT_PACKAGES += \
     android.hardware.audio@7.0-impl \
     android.hardware.audio@7.0-util.vendor \
     android.hardware.audio@7.0.vendor \
-    android.hardware.bluetooth.audio@2.0-impl \
+    android.hardware.bluetooth.audio-impl \
     android.hardware.bluetooth.audio@2.0.vendor \
     android.hardware.bluetooth.audio@2.1.vendor \
     android.hardware.soundtrigger@2.1.vendor \
@@ -498,6 +498,15 @@ PRODUCT_PRODUCT_PROPERTIES += \
     bluetooth.profile.sap.server.enabled?=true \
     ro.bluetooth.a2dp_offload.supported=true \
     persist.bluetooth.a2dp_offload.disabled=false
+
+# Bluetooth LE Audio offload
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    bluetooth.leaudio.dual_bidirection_swb.supported=true \
+    persist.bluetooth.leaudio.allow.multiple.context=false \
+    persist.bluetooth.leaudio.bypass_allow_list=true \
+    persist.bluetooth.leaudio.notify.idle.during.call=true \
+    persist.bluetooth.leaudio_offload.disabled=false \
+    ro.bluetooth.leaudio_offload.supported=true
 
 # Telephony (5G NR, VoLTE, VoWiFi, DSDS)
 PRODUCT_PRODUCT_PROPERTIES += \
